@@ -222,15 +222,16 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Tarefa pendente de 12/12 rolada em 14/12 → `date` 14/12, `overdueSince` 12/12 (ATR-01)
-- [ ] Tarefa já com `overdueSince` 10/12 rolada de novo → continua 10/12 (ATR-02)
-- [ ] Concluída no passado → inalterada (ATR-07); a mesma tarefa voltando a pendente → rola com `overdueSince` = data dela (ATR-08)
-- [ ] `date: null` nunca rola (DADOS-05); nada a rolar → mesma referência
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos
+- [x] Tarefa pendente de 12/12 rolada em 14/12 → `date` 14/12, `overdueSince` 12/12 (ATR-01)
+- [x] Tarefa já com `overdueSince` 10/12 rolada de novo → continua 10/12 (ATR-02)
+- [x] Concluída no passado → inalterada (ATR-07); a mesma tarefa voltando a pendente → rola com `overdueSince` = data dela (ATR-08)
+- [x] `date: null` nunca rola (DADOS-05); nada a rolar → mesma referência
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

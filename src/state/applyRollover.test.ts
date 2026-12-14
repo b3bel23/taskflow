@@ -173,3 +173,64 @@ describe('applyRollover', () => {
     });
   });
 });
+
+// v2-semana-calendario T5: marca de atraso (AD-013).
+describe('applyRollover — marca de atraso (v2-semana-calendario)', () => {
+  const TODAY_DEZ = '2026-12-14';
+
+  it('ATR-01: pendente de 12/12 rolada em 14/12 → date 14/12 e overdueSince 12/12', () => {
+    const tasks = [makeTask({ id: 'a', date: '2026-12-12', state: 'pending' })];
+
+    const result = applyRollover(tasks, TODAY_DEZ);
+
+    expect(result[0]).toMatchObject({ id: 'a', date: TODAY_DEZ, overdueSince: '2026-12-12' });
+  });
+
+  it('ATR-02: tarefa já marcada em 10/12 que rola de novo mantém 10/12, a mais antiga', () => {
+    const tasks = [makeTask({ id: 'a', date: '2026-12-13', state: 'in_progress', overdueSince: '2026-12-10' })];
+
+    const result = applyRollover(tasks, TODAY_DEZ);
+
+    expect(result[0]).toMatchObject({ date: TODAY_DEZ, overdueSince: '2026-12-10' });
+  });
+
+  it('ATR-07: concluída no passado fica inalterada (mesma referência, sem marca)', () => {
+    const done = makeTask({ id: 'a', date: '2026-12-12', state: 'done' });
+    const tasks = [done];
+
+    const result = applyRollover(tasks, TODAY_DEZ);
+
+    expect(result).toBe(tasks);
+    expect(result[0]).toEqual({ ...done, date: '2026-12-12', overdueSince: null });
+  });
+
+  it('ATR-08: a mesma tarefa, voltando de concluída para pendente, rola com overdueSince igual à data dela', () => {
+    const done = makeTask({ id: 'a', date: '2026-12-11', state: 'done' });
+    expect(applyRollover([done], TODAY_DEZ)[0]).toBe(done);
+
+    const reopened = { ...done, state: 'pending' as const };
+    const result = applyRollover([reopened], TODAY_DEZ);
+
+    expect(result[0]).toMatchObject({ date: TODAY_DEZ, state: 'pending', overdueSince: '2026-12-11' });
+  });
+
+  it('DADOS-05: tarefa sem data nunca rola; sem nada a rolar devolve a mesma referência', () => {
+    const semData: Task = { ...makeTask({ id: 'sem-data', state: 'pending' }), date: null };
+    const tasks = [semData, makeTask({ id: 'hoje', date: TODAY_DEZ })];
+
+    const result = applyRollover(tasks, TODAY_DEZ);
+
+    expect(result).toBe(tasks);
+    expect(result[0]).toEqual({ ...semData, date: null, overdueSince: null });
+  });
+
+  it('DADOS-05: com outra tarefa rolando, a sem data continua intacta (mesma referência)', () => {
+    const semData: Task = { ...makeTask({ id: 'sem-data', state: 'pending' }), date: null };
+    const tasks = [semData, makeTask({ id: 'atrasada', date: '2026-12-12' })];
+
+    const result = applyRollover(tasks, TODAY_DEZ);
+
+    expect(result.find((t) => t.id === 'sem-data')).toBe(semData);
+    expect(result.find((t) => t.id === 'atrasada')).toMatchObject({ date: TODAY_DEZ, overdueSince: '2026-12-12' });
+  });
+});

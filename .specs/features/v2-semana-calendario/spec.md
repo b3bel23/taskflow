@@ -210,14 +210,14 @@ semana e do formato salvo definidos aqui.
 | NAV-08 | P1: Navegar entre semanas | T15, T20 | In Tasks |
 | NAV-09 | P1: Navegar entre semanas | T8, T17 | In Tasks |
 | NAV-10 | P1: Navegar entre semanas | T15, T18 | In Tasks |
-| ATR-01 | P1: Atrasadas e v3 | T5, T18 | In Tasks |
-| ATR-02 | P1: Atrasadas e v3 | T5 | In Tasks |
+| ATR-01 | P1: Atrasadas e v3 | T5, T18 | Implementing |
+| ATR-02 | P1: Atrasadas e v3 | T5 | Implementing |
 | ATR-03 | P1: Atrasadas e v3 | T1, T12, T18 | Implementing |
 | ATR-04 | P1: Atrasadas e v3 | T7, T18 | In Tasks |
 | ATR-05 | P1: Atrasadas e v3 | T6, T19 | In Tasks |
 | ATR-06 | P1: Atrasadas e v3 | T7, T20 | In Tasks |
-| ATR-07 | P1: Atrasadas e v3 | T5 | In Tasks |
-| ATR-08 | P1: Atrasadas e v3 | T5, T20 | In Tasks |
+| ATR-07 | P1: Atrasadas e v3 | T5 | Implementing |
+| ATR-08 | P1: Atrasadas e v3 | T5, T20 | Implementing |
 | ATR-09 | P1: Atrasadas e v3 | T7, T21 | In Tasks |
 | DADOS-01 | P1: Atrasadas e v3 | T4, T18 | Implementing |
 | DADOS-02 | P1: Atrasadas e v3 | T4, T18 | Implementing |

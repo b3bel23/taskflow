@@ -174,14 +174,19 @@ describe('isValidTime', () => {
 
 // Troca o fuso do processo durante um teste. O Node relê `process.env.TZ`
 // quando ele é atribuído, então `Date` passa a usar o fuso novo na hora.
+// O projeto não tem `@types/node` (o `tsc` de `src/` usa só tipos do
+// navegador), por isso o acesso tipado via `globalThis`.
+const processEnv = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process
+  .env;
+
 function useTimeZone(timeZone: string): void {
-  const previous = process.env.TZ;
-  process.env.TZ = timeZone;
+  const previous = processEnv.TZ;
+  processEnv.TZ = timeZone;
   restoreTimeZone = () => {
     if (previous === undefined) {
-      delete process.env.TZ;
+      delete processEnv.TZ;
     } else {
-      process.env.TZ = previous;
+      processEnv.TZ = previous;
     }
   };
 }

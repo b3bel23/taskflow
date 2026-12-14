@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import type { Task } from '../../types';
+import { formatOverdueSince, getTodayISO } from '../../constants/week';
 import { isTaskCompleted } from '../../state/selectors';
 import { PriorityTag } from '../PriorityTag/PriorityTag';
 import { StateIndicator } from '../StateIndicator/StateIndicator';
@@ -7,6 +8,10 @@ import styles from './TaskCard.module.css';
 
 export interface TaskCardProps {
   task: Task;
+  // v2-semana-calendario (ATR-03): o "hoje" de quem renderiza o Card (o dono
+  // do relógio é `useCalendarWeek`); só serve para decidir se o ano aparece em
+  // "Atrasada desde". Sem a prop, usa a data local de agora.
+  today?: string;
   onClick: (event: MouseEvent<HTMLButtonElement>) => void;
   onCycleState: () => void;
   // Story 7.2 (Epic 7): a Tag de Prioridade (`PriorityTag`, sempre visível
@@ -52,6 +57,7 @@ export interface TaskCardProps {
 // devem usar o texto completo, não um trecho que combine com os dois.
 export function TaskCard({
   task,
+  today = getTodayISO(),
   onClick,
   onCycleState,
   onCyclePriority,
@@ -60,6 +66,7 @@ export function TaskCard({
   isDragging = false,
 }: TaskCardProps) {
   const isCompleted = isTaskCompleted(task);
+  const overdueText = task.overdueSince !== null ? formatOverdueSince(task.overdueSince, today) : null;
 
   const cardClassNames = [styles.card, isCompleted && styles.completed, isDragging && styles.dragging]
     .filter(Boolean)
@@ -74,7 +81,9 @@ export function TaskCard({
       type="button"
       className={cardClassNames}
       onClick={onClick}
-      aria-label={`Editar tarefa: ${task.title}${task.time ? `, às ${task.time}` : ''}`}
+      aria-label={`Editar tarefa: ${task.title}${task.time ? `, às ${task.time}` : ''}${
+        overdueText ? `, ${overdueText.charAt(0).toLowerCase()}${overdueText.slice(1)}` : ''
+      }`}
     >
       <div className={styles.topRow}>
         <div className={styles.leftControls}>
@@ -117,6 +126,7 @@ export function TaskCard({
       <p className={isCompleted ? `${styles.title} ${styles.titleCompleted}` : styles.title}>
         {task.title}
       </p>
+      {overdueText && <span className={styles.overdue}>{overdueText}</span>}
     </button>
   );
 }

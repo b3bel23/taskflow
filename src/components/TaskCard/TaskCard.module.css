@@ -121,6 +121,15 @@
   color: var(--color-ink-primary);
 }
 
+.overdue {
+  display: block;
+  margin-top: var(--spacing-1);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-meta);
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
 .titleCompleted {
   text-decoration: line-through;
 }

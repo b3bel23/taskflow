@@ -414,14 +414,15 @@ T16 → T22
 
 **Done when**:
 
-- [ ] `overdueSince` 12/12, hoje 14/12 → "Atrasada desde 12/12" visível e no nome acessível do card
-- [ ] `overdueSince` 28/12/2025, hoje 14/01/2026 → "Atrasada desde 28/12/2025"
-- [ ] `overdueSince` nula → nenhum texto de atraso
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos
+- [x] `overdueSince` 12/12, hoje 14/12 → "Atrasada desde 12/12" visível e no nome acessível do card
+- [x] `overdueSince` 28/12/2025, hoje 14/01/2026 → "Atrasada desde 28/12/2025"
+- [x] `overdueSince` nula → nenhum texto de atraso
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

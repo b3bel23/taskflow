@@ -55,6 +55,55 @@ describe('TaskCard', () => {
     });
   });
 
+  // v2-semana-calendario T12 (ATR-03, A9).
+  describe('Marca "Atrasada desde" (ATR-03)', () => {
+    it('overdueSince 12/12 com hoje 14/12: mostra "Atrasada desde 12/12" e o inclui no nome acessível do Card', () => {
+      render(
+        <TaskCard
+          task={makeTask({ overdueSince: '2026-12-12', date: '2026-12-14' })}
+          today="2026-12-14"
+          onClick={vi.fn()}
+          onCycleState={vi.fn()}
+          onCyclePriority={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByText('Atrasada desde 12/12')).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'Editar tarefa: Escrever spec, atrasada desde 12/12' }),
+      ).toBeTruthy();
+    });
+
+    it('ano diferente do de hoje: mostra "Atrasada desde 28/12/2025"', () => {
+      render(
+        <TaskCard
+          task={makeTask({ overdueSince: '2025-12-28', date: '2026-01-14' })}
+          today="2026-01-14"
+          onClick={vi.fn()}
+          onCycleState={vi.fn()}
+          onCyclePriority={vi.fn()}
+        />,
+      );
+
+      expect(screen.getByText('Atrasada desde 28/12/2025')).toBeTruthy();
+    });
+
+    it('overdueSince nula: nenhum texto de atraso e o nome acessível fica só com o título', () => {
+      render(
+        <TaskCard
+          task={makeTask({ overdueSince: null })}
+          today="2026-12-14"
+          onClick={vi.fn()}
+          onCycleState={vi.fn()}
+          onCyclePriority={vi.fn()}
+        />,
+      );
+
+      expect(screen.queryByText(/Atrasada desde/)).toBeNull();
+      expect(screen.getByRole('button', { name: 'Editar tarefa: Escrever spec' })).toBeTruthy();
+    });
+  });
+
   it('é um <button> focável por teclado, com foco visível via CSS (Story 2.2)', () => {
     render(<TaskCard task={makeTask()} onClick={vi.fn()} onCycleState={vi.fn()} onCyclePriority={vi.fn()} />);
 

@@ -361,13 +361,14 @@ T16 → T22
 
 **Done when**:
 
-- [ ] `done=4,total=9` → texto "Semana 4/9" e nome acessível exato (CONT-01/02)
-- [ ] `0/0` → "Semana 0/0" (CONT-04)
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos; arquivos +1
+- [x] `done=4,total=9` → texto "Semana 4/9" e nome acessível exato (CONT-01/02)
+- [x] `0/0` → "Semana 0/0" (CONT-04)
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos; arquivos +1
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

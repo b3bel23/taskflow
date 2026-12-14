@@ -108,15 +108,16 @@ T16 → T22
 
 **Done when**:
 
-- [ ] `getWeekStart` devolve a segunda para cada dia da semana, inclusive domingo → segunda anterior (SEM-02)
-- [ ] `getCalendarWeek` devolve 7 datas seg → dom distintas, incluindo semanas com 29/02, virada de mês, virada de ano e mudança de horário de verão (teste com `TZ` de fuso com DST)
-- [ ] `formatWeekRange` cobre os três formatos exatos da spec (SEM-05/06/07)
-- [ ] `formatOverdueSince` devolve "Atrasada desde DD/MM" no mesmo ano e "…DD/MM/AAAA" em ano diferente
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: 400 + novos testes de `week.test.ts`, em 25 arquivos (sem deleções)
+- [x] `getWeekStart` devolve a segunda para cada dia da semana, inclusive domingo → segunda anterior (SEM-02)
+- [x] `getCalendarWeek` devolve 7 datas seg → dom distintas, incluindo semanas com 29/02, virada de mês, virada de ano e mudança de horário de verão (teste com `TZ` de fuso com DST)
+- [x] `formatWeekRange` cobre os três formatos exatos da spec (SEM-05/06/07)
+- [x] `formatOverdueSince` devolve "Atrasada desde DD/MM" no mesmo ano e "…DD/MM/AAAA" em ano diferente
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: 400 + novos testes de `week.test.ts`, em 25 arquivos (sem deleções)
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

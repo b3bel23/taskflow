@@ -104,3 +104,75 @@ const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 export function isValidTime(value: unknown): value is string {
   return typeof value === 'string' && TIME_PATTERN.test(value);
 }
+
+// v2-semana-calendario (AD-013): semana de calendário segunda → domingo.
+// Toda a aritmética passa por `parseISODateLocal`/`toISODate` e `setDate`,
+// que somam dias de calendário. Assim a mudança de horário de verão (dia de
+// 23 ou 25 h, ou meia-noite inexistente) não desloca nenhuma data.
+const MONTH_ABBREVIATIONS: readonly string[] = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+];
+
+function addDaysISO(dateISO: string, days: number): string {
+  const date = parseISODateLocal(dateISO);
+  date.setDate(date.getDate() + days);
+  return toISODate(date);
+}
+
+// Segunda-feira da semana que contém a data. Domingo é o último dia da
+// semana, então volta 6 dias (SEM-02).
+export function getWeekStart(dateISO: string): string {
+  const daysSinceMonday = (getWeekdayIndex(dateISO) + 6) % 7;
+  return addDaysISO(dateISO, -daysSinceMonday);
+}
+
+// As 7 datas da semana, segunda → domingo, a partir da segunda dada.
+export function getCalendarWeek(weekStartISO: string): string[] {
+  const days: string[] = [];
+  for (let offset = 0; offset < 7; offset += 1) {
+    days.push(addDaysISO(weekStartISO, offset));
+  }
+  return days;
+}
+
+export function addWeeks(weekStartISO: string, weeks: number): string {
+  return addDaysISO(weekStartISO, weeks * 7);
+}
+
+// "21 – 27 set", "28 set – 4 out" ou "28 dez 2026 – 3 jan 2027": o ano só
+// aparece quando a semana cruza a virada do ano (SEM-05..07).
+export function formatWeekRange(weekStartISO: string): string {
+  const start = parseISODateLocal(weekStartISO);
+  const end = parseISODateLocal(addDaysISO(weekStartISO, 6));
+  const startMonth = MONTH_ABBREVIATIONS[start.getMonth()];
+  const endMonth = MONTH_ABBREVIATIONS[end.getMonth()];
+
+  if (start.getFullYear() !== end.getFullYear()) {
+    return `${start.getDate()} ${startMonth} ${start.getFullYear()} – ${end.getDate()} ${endMonth} ${end.getFullYear()}`;
+  }
+  if (start.getMonth() !== end.getMonth()) {
+    return `${start.getDate()} ${startMonth} – ${end.getDate()} ${endMonth}`;
+  }
+  return `${start.getDate()} – ${end.getDate()} ${endMonth}`;
+}
+
+// "Atrasada desde 12/12", com "/AAAA" quando o ano difere do de hoje (ATR-03).
+export function formatOverdueSince(sinceISO: string, todayISO: string): string {
+  const since = parseISODateLocal(sinceISO);
+  const dayMonth = `${pad2(since.getDate())}/${pad2(since.getMonth() + 1)}`;
+  if (since.getFullYear() !== parseISODateLocal(todayISO).getFullYear()) {
+    return `Atrasada desde ${dayMonth}/${since.getFullYear()}`;
+  }
+  return `Atrasada desde ${dayMonth}`;
+}

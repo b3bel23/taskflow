@@ -189,17 +189,17 @@ semana e do formato salvo definidos aqui.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SEM-01 | P1: Semana seg–dom | T1, T15, T17, T22 | In Tasks |
-| SEM-02 | P1: Semana seg–dom | T1, T17 | In Tasks |
+| SEM-01 | P1: Semana seg–dom | T1, T15, T17, T22 | Implementing |
+| SEM-02 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-03 | P1: Semana seg–dom | T15, T17 | In Tasks |
 | SEM-04 | P1: Semana seg–dom | T15, T17 | In Tasks |
-| SEM-05 | P1: Semana seg–dom | T1, T17 | In Tasks |
-| SEM-06 | P1: Semana seg–dom | T1, T17 | In Tasks |
-| SEM-07 | P1: Semana seg–dom | T1, T17 | In Tasks |
+| SEM-05 | P1: Semana seg–dom | T1, T17 | Implementing |
+| SEM-06 | P1: Semana seg–dom | T1, T17 | Implementing |
+| SEM-07 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-08 | P1: Semana seg–dom | T8, T17 | In Tasks |
 | SEM-09 | P1: Semana seg–dom | T2, T8, T17 | In Tasks |
 | SEM-10 | P1: Semana seg–dom | T2, T8, T17 | In Tasks |
-| SEM-11 | P1: Semana seg–dom | T1, T17 | In Tasks |
+| SEM-11 | P1: Semana seg–dom | T1, T17 | Implementing |
 | NAV-01 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
 | NAV-02 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
 | NAV-03 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
@@ -212,7 +212,7 @@ semana e do formato salvo definidos aqui.
 | NAV-10 | P1: Navegar entre semanas | T15, T18 | In Tasks |
 | ATR-01 | P1: Atrasadas e v3 | T5, T18 | In Tasks |
 | ATR-02 | P1: Atrasadas e v3 | T5 | In Tasks |
-| ATR-03 | P1: Atrasadas e v3 | T1, T12, T18 | In Tasks |
+| ATR-03 | P1: Atrasadas e v3 | T1, T12, T18 | Implementing |
 | ATR-04 | P1: Atrasadas e v3 | T7, T18 | In Tasks |
 | ATR-05 | P1: Atrasadas e v3 | T6, T19 | In Tasks |
 | ATR-06 | P1: Atrasadas e v3 | T7, T20 | In Tasks |
@@ -234,8 +234,8 @@ semana e do formato salvo definidos aqui.
 | PAS-03 | P2: Dias passados | T15, T19 | In Tasks |
 | PAS-04 | P2: Dias passados | T13, T20 | In Tasks |
 | PAS-05 | P2: Dias passados | T14, T20 | In Tasks |
-| EDGE-01 | Edge cases | T1, T17 | In Tasks |
-| EDGE-02 | Edge cases | T1, T17 | In Tasks |
+| EDGE-01 | Edge cases | T1, T17 | Implementing |
+| EDGE-02 | Edge cases | T1, T17 | Implementing |
 | EDGE-03 | Edge cases | T2, T8, T17 | In Tasks |
 | EDGE-04 | Edge cases | T15, T18 | In Tasks |
 | EDGE-05 | Edge cases | T21 | In Tasks |

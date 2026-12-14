@@ -57,6 +57,9 @@ export function getNextOrderInGroup(tasks: Task[], date: string | null): number 
 // 2.2/6.1) quanto por `moveTaskToDate` (arraste, Story 4.2 revisada); nesta
 // última, é a ÚNICA mutação que o arraste aplica (nunca título/Horário/
 // Prioridade/Estado).
+//
+// v2-semana-calendario (ATR-05): mudar a data de propósito encerra o atraso,
+// então a tarefa movida sai com `overdueSince: null`. No no-op, a marca fica.
 export function reassignDate(tasks: Task[], id: string, date: string | null): Task[] {
   const target = tasks.find((t) => t.id === id);
   if (!target || target.date === date) {
@@ -64,7 +67,7 @@ export function reassignDate(tasks: Task[], id: string, date: string | null): Ta
   }
 
   const newOrder = tasks.filter((t) => t.id !== id && t.date === date).length;
-  const moved = tasks.map((t) => (t.id === id ? { ...t, date, order: newOrder } : t));
+  const moved = tasks.map((t) => (t.id === id ? { ...t, date, order: newOrder, overdueSince: null } : t));
 
   // A tarefa já mudou de Data em `moved`, então reindexar a Data antiga só
   // enxerga as que ficaram — o buraco fecha sem lógica própria aqui.
@@ -88,4 +91,11 @@ export function closeOrderGap(tasks: Task[], date: string | null): Task[] {
     const order = newOrder.get(t.id);
     return order === undefined || order === t.order ? t : { ...t, order };
   });
+}
+
+// v2-semana-calendario (CONT-01, A7): progresso da semana visível. Conta só as
+// tarefas cuja data está em `days`; tarefa sem data não entra.
+export function countWeekProgress(tasks: Task[], days: string[]): { done: number; total: number } {
+  const inWeek = tasks.filter((t) => t.date !== null && days.includes(t.date));
+  return { done: inWeek.filter(isTaskCompleted).length, total: inWeek.length };
 }

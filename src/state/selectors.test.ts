@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { Task } from '../types';
-import { closeOrderGap, getNextOrderInGroup, isTaskCompleted, reassignDate, sortTasksInDay } from './selectors';
+import {
+  closeOrderGap,
+  countWeekProgress,
+  getNextOrderInGroup,
+  isTaskCompleted,
+  reassignDate,
+  sortTasksInDay,
+} from './selectors';
 
 function makeTask(overrides: Partial<Task>): Task {
   return {
@@ -216,5 +223,90 @@ describe('isTaskCompleted', () => {
     ['in_progress', false],
   ] as const)('estado %s -> %s', (state, expected) => {
     expect(isTaskCompleted({ state })).toBe(expected);
+  });
+});
+
+// v2-semana-calendario T6.
+describe('reassignDate — marca de atraso (v2-semana-calendario)', () => {
+  it('ATR-05: mudar a data de tarefa marcada limpa overdueSince', () => {
+    const tasks = [makeTask({ id: 'a', date: '2026-12-14', overdueSince: '2026-12-10' })];
+
+    const result = reassignDate(tasks, 'a', '2026-12-16');
+
+    expect(result[0]).toMatchObject({ id: 'a', date: '2026-12-16', overdueSince: null });
+  });
+
+  it('ATR-05: mesma data (no-op) mantém a marca e a mesma referência', () => {
+    const tasks = [makeTask({ id: 'a', date: '2026-12-14', overdueSince: '2026-12-10' })];
+
+    const result = reassignDate(tasks, 'a', '2026-12-14');
+
+    expect(result).toBe(tasks);
+    expect(result[0].overdueSince).toBe('2026-12-10');
+  });
+
+  it('ATR-05: só a tarefa movida perde a marca; outra marcada no mesmo dia fica com a dela', () => {
+    const tasks = [
+      makeTask({ id: 'a', date: '2026-12-14', order: 0, overdueSince: '2026-12-10' }),
+      makeTask({ id: 'b', date: '2026-12-14', order: 1, overdueSince: '2026-12-11' }),
+    ];
+
+    const result = reassignDate(tasks, 'a', '2026-12-15');
+
+    expect(result.find((t) => t.id === 'b')).toMatchObject({ date: '2026-12-14', order: 0, overdueSince: '2026-12-11' });
+  });
+});
+
+describe('countWeekProgress (v2-semana-calendario)', () => {
+  const week = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'];
+
+  it('CONT-01: conta só as tarefas com data dentro da semana; concluídas entram em done', () => {
+    const tasks = [
+      makeTask({ id: 'seg', date: '2026-12-14', state: 'done' }),
+      makeTask({ id: 'qua', date: '2026-12-16', state: 'pending' }),
+      makeTask({ id: 'dom', date: '2026-12-20', state: 'in_progress' }),
+      makeTask({ id: 'dom-feita', date: '2026-12-20', state: 'done' }),
+      makeTask({ id: 'antes', date: '2026-12-13', state: 'done' }),
+      makeTask({ id: 'depois', date: '2026-12-21', state: 'pending' }),
+      { ...makeTask({ id: 'sem-data', state: 'done' }), date: null },
+    ];
+
+    expect(countWeekProgress(tasks, week)).toEqual({ done: 2, total: 4 });
+  });
+
+  it('CONT-04: semana sem tarefas → 0/0', () => {
+    const tasks = [makeTask({ id: 'fora', date: '2026-12-21' }), { ...makeTask({ id: 'sem-data' }), date: null }];
+
+    expect(countWeekProgress(tasks, week)).toEqual({ done: 0, total: 0 });
+  });
+});
+
+describe('grupo sem data (v2-semana-calendario, DADOS-05)', () => {
+  const semData = (id: string, order: number): Task => ({ ...makeTask({ id, order }), date: null });
+
+  it('closeOrderGap(null) renumera o grupo sem data 0..n-1 sem tocar nos grupos com data', () => {
+    const comData = makeTask({ id: 'x', date: '2026-12-14', order: 7 });
+    const tasks = [semData('a', 2), comData, semData('b', 5)];
+
+    const result = closeOrderGap(tasks, null);
+
+    expect(Object.fromEntries(result.map((t) => [t.id, t.order]))).toEqual({ a: 0, x: 7, b: 1 });
+    expect(result[1]).toBe(comData);
+  });
+
+  it('getNextOrderInGroup(null) conta só as tarefas sem data', () => {
+    const tasks = [semData('a', 0), semData('b', 1), makeTask({ id: 'x', date: '2026-12-14' })];
+
+    expect(getNextOrderInGroup(tasks, null)).toBe(2);
+  });
+
+  it('closeOrderGap de uma data não mexe no grupo sem data', () => {
+    const a = semData('a', 3);
+    const tasks = [a, makeTask({ id: 'x', date: '2026-12-14', order: 4 })];
+
+    const result = closeOrderGap(tasks, '2026-12-14');
+
+    expect(result[0]).toBe(a);
+    expect(result[1].order).toBe(0);
   });
 });

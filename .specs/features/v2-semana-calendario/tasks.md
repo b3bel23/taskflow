@@ -250,14 +250,15 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Mudar a data de tarefa marcada → `overdueSince: null`; mesma data (no-op) → marca intacta (ATR-05)
-- [ ] `countWeekProgress` com tarefas dentro, fora da semana e sem data → conta só as de dentro; concluídas em `done` (CONT-01, A7)
-- [ ] Grupo `null` renumera 0..n-1 sem afetar os grupos com data
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos
+- [x] Mudar a data de tarefa marcada → `overdueSince: null`; mesma data (no-op) → marca intacta (ATR-05)
+- [x] `countWeekProgress` com tarefas dentro, fora da semana e sem data → conta só as de dentro; concluídas em `done` (CONT-01, A7)
+- [x] Grupo `null` renumera 0..n-1 sem afetar os grupos com data
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

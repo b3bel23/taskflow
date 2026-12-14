@@ -136,15 +136,16 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Vendo a semana atual + virada domingo → segunda: devolve a nova segunda (SEM-09)
-- [ ] Vendo outra semana + virada: devolve a mesma `visibleStart` (SEM-10)
-- [ ] Virada dentro da mesma semana: semana inalterada
-- [ ] Relógio volta para a semana anterior, vendo a semana atual: acompanha para a semana da nova data (EDGE-03)
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: total anterior + novos; arquivos = anterior + 1
+- [x] Vendo a semana atual + virada domingo → segunda: devolve a nova segunda (SEM-09)
+- [x] Vendo outra semana + virada: devolve a mesma `visibleStart` (SEM-10)
+- [x] Virada dentro da mesma semana: semana inalterada
+- [x] Relógio volta para a semana anterior, vendo a semana atual: acompanha para a semana da nova data (EDGE-03)
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: total anterior + novos; arquivos = anterior + 1
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

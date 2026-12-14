@@ -197,8 +197,8 @@ semana e do formato salvo definidos aqui.
 | SEM-06 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-07 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-08 | P1: Semana seg–dom | T8, T17 | In Tasks |
-| SEM-09 | P1: Semana seg–dom | T2, T8, T17 | In Tasks |
-| SEM-10 | P1: Semana seg–dom | T2, T8, T17 | In Tasks |
+| SEM-09 | P1: Semana seg–dom | T2, T8, T17 | Implementing |
+| SEM-10 | P1: Semana seg–dom | T2, T8, T17 | Implementing |
 | SEM-11 | P1: Semana seg–dom | T1, T17 | Implementing |
 | NAV-01 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
 | NAV-02 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
@@ -236,7 +236,7 @@ semana e do formato salvo definidos aqui.
 | PAS-05 | P2: Dias passados | T14, T20 | In Tasks |
 | EDGE-01 | Edge cases | T1, T17 | Implementing |
 | EDGE-02 | Edge cases | T1, T17 | Implementing |
-| EDGE-03 | Edge cases | T2, T8, T17 | In Tasks |
+| EDGE-03 | Edge cases | T2, T8, T17 | Implementing |
 | EDGE-04 | Edge cases | T15, T18 | In Tasks |
 | EDGE-05 | Edge cases | T21 | In Tasks |
 

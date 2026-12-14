@@ -306,15 +306,16 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Montagem → semana atual (NAV-07); `goPrev`/`goNext` andam ±7 dias, sem limite (100 cliques) (NAV-01/02/09)
-- [ ] `goToday` fora da semana atual volta; dentro dela, nada muda e nada é anunciado (NAV-03, NAV-04 lógica)
-- [ ] Relógio falso: virada no meio da semana move `today` em ≤ 60 s (SEM-08); virada de semana vendo a atual acompanha (SEM-09); vendo outra semana fica (SEM-10); relógio para trás (EDGE-03)
-- [ ] `navigationAnnouncement` = "Semana de 28 set a 4 out" após navegação; nulo após o acompanhamento automático
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos; arquivos +1
+- [x] Montagem → semana atual (NAV-07); `goPrev`/`goNext` andam ±7 dias, sem limite (100 cliques) (NAV-01/02/09)
+- [x] `goToday` fora da semana atual volta; dentro dela, nada muda e nada é anunciado (NAV-03, NAV-04 lógica)
+- [x] Relógio falso: virada no meio da semana move `today` em ≤ 60 s (SEM-08); virada de semana vendo a atual acompanha (SEM-09); vendo outra semana fica (SEM-10); relógio para trás (EDGE-03)
+- [x] `navigationAnnouncement` = "Semana de 28 set a 4 out" após navegação; nulo após o acompanhamento automático
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos; arquivos +1
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

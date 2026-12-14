@@ -196,19 +196,19 @@ semana e do formato salvo definidos aqui.
 | SEM-05 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-06 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-07 | P1: Semana seg–dom | T1, T17 | Implementing |
-| SEM-08 | P1: Semana seg–dom | T8, T17 | In Tasks |
+| SEM-08 | P1: Semana seg–dom | T8, T17 | Implementing |
 | SEM-09 | P1: Semana seg–dom | T2, T8, T17 | Implementing |
 | SEM-10 | P1: Semana seg–dom | T2, T8, T17 | Implementing |
 | SEM-11 | P1: Semana seg–dom | T1, T17 | Implementing |
-| NAV-01 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
-| NAV-02 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
-| NAV-03 | P1: Navegar entre semanas | T8, T11, T17 | In Tasks |
+| NAV-01 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
+| NAV-02 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
+| NAV-03 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
 | NAV-04 | P1: Navegar entre semanas | T9, T17 | In Tasks |
 | NAV-05 | P1: Navegar entre semanas | T9, T17, T22 | In Tasks |
 | NAV-06 | P1: Navegar entre semanas | T9, T17 | In Tasks |
-| NAV-07 | P1: Navegar entre semanas | T8, T17 | In Tasks |
+| NAV-07 | P1: Navegar entre semanas | T8, T17 | Implementing |
 | NAV-08 | P1: Navegar entre semanas | T15, T20 | In Tasks |
-| NAV-09 | P1: Navegar entre semanas | T8, T17 | In Tasks |
+| NAV-09 | P1: Navegar entre semanas | T8, T17 | Implementing |
 | NAV-10 | P1: Navegar entre semanas | T15, T18 | In Tasks |
 | ATR-01 | P1: Atrasadas e v3 | T5, T18 | Implementing |
 | ATR-02 | P1: Atrasadas e v3 | T5 | Implementing |

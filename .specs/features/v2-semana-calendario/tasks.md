@@ -277,14 +277,15 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Ciclar uma tarefa atrasada até Concluída → marca nula no estado e no storage, na mesma gravação (ATR-04)
-- [ ] Editar título, horário ou prioridade, ciclar prioridade e mudar para Em andamento → marca mantida (ATR-06)
-- [ ] `saveTasks` falhando em cada ação e no rollover → estado e storage idênticos aos de antes (ATR-09)
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos
+- [x] Ciclar uma tarefa atrasada até Concluída → marca nula no estado e no storage, na mesma gravação (ATR-04)
+- [x] Editar título, horário ou prioridade, ciclar prioridade e mudar para Em andamento → marca mantida (ATR-06)
+- [x] `saveTasks` falhando em cada ação e no rollover → estado e storage idênticos aos de antes (ATR-09)
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

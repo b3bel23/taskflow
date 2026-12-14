@@ -213,12 +213,12 @@ semana e do formato salvo definidos aqui.
 | ATR-01 | P1: Atrasadas e v3 | T5, T18 | Implementing |
 | ATR-02 | P1: Atrasadas e v3 | T5 | Implementing |
 | ATR-03 | P1: Atrasadas e v3 | T1, T12, T18 | Implementing |
-| ATR-04 | P1: Atrasadas e v3 | T7, T18 | In Tasks |
+| ATR-04 | P1: Atrasadas e v3 | T7, T18 | Implementing |
 | ATR-05 | P1: Atrasadas e v3 | T6, T19 | Implementing |
-| ATR-06 | P1: Atrasadas e v3 | T7, T20 | In Tasks |
+| ATR-06 | P1: Atrasadas e v3 | T7, T20 | Implementing |
 | ATR-07 | P1: Atrasadas e v3 | T5 | Implementing |
 | ATR-08 | P1: Atrasadas e v3 | T5, T20 | Implementing |
-| ATR-09 | P1: Atrasadas e v3 | T7, T21 | In Tasks |
+| ATR-09 | P1: Atrasadas e v3 | T7, T21 | Implementing |
 | DADOS-01 | P1: Atrasadas e v3 | T4, T18 | Implementing |
 | DADOS-02 | P1: Atrasadas e v3 | T4, T18 | Implementing |
 | DADOS-03 | P1: Atrasadas e v3 | T4, T18 | Implementing |

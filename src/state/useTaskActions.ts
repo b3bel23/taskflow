@@ -3,7 +3,7 @@ import { isValidTime } from '../constants/week';
 import { saveTasks } from '../storage/tasksStorage';
 import { newTaskId } from './newTaskId';
 import { applyRollover as applyRolloverPure } from './applyRollover';
-import { closeOrderGap, getNextOrderInGroup, reassignDate } from './selectors';
+import { closeOrderGap, getNextOrderInGroup, isTaskCompleted, reassignDate } from './selectors';
 import { useTaskContext } from './TaskContext';
 import { unregisterDragHandle } from '../components/WeekView/dragHandleRegistry';
 import type { Priority, Task, TaskState } from '../types';
@@ -63,6 +63,12 @@ const PRIORITY_CYCLE_ORDER: (Priority | null)[] = [null, 'low', 'medium', 'high'
 function nextPriority(priority: Priority | null): Priority | null {
   const index = PRIORITY_CYCLE_ORDER.indexOf(priority);
   return PRIORITY_CYCLE_ORDER[(index + 1) % PRIORITY_CYCLE_ORDER.length];
+}
+
+// v2-semana-calendario (ATR-04, ATR-06): concluir encerra o atraso, então a
+// marca sai na mesma gravação; qualquer outro Estado mantém a marca.
+function withState(task: Task, state: TaskState): Task {
+  return { ...task, state, overdueSince: isTaskCompleted({ state }) ? null : task.overdueSince };
 }
 
 // Guard de persistência atômica (AD-4, mesmo padrão de `useThemeActions`):
@@ -125,7 +131,7 @@ export function useTaskActions(): TaskActions {
       }
 
       const withEdits = state.tasks.map((t) =>
-        t.id === id ? { ...t, title, time, priority, state: nextState } : t,
+        t.id === id ? withState({ ...t, title, time, priority }, nextState) : t,
       );
       const reassigned = reassignDate(withEdits, id, date);
 
@@ -179,7 +185,7 @@ export function useTaskActions(): TaskActions {
         return { ok: false, error: { message: 'Tarefa não encontrada.' } };
       }
 
-      const updated = state.tasks.map((t) => (t.id === id ? { ...t, state: STATE_CYCLE[t.state] } : t));
+      const updated = state.tasks.map((t) => (t.id === id ? withState(t, STATE_CYCLE[t.state]) : t));
 
       const result = saveTasks(updated);
       if (!result.ok) {

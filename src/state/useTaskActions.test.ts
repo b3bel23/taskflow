@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { createElement, type ReactNode } from 'react';
 import { TASKS_STORAGE_KEY } from '../storage/tasksStorage';
-import type { TaskState } from '../types';
+import type { Task, TaskState } from '../types';
 import { TaskProvider, useTaskContext } from './TaskContext';
 import {
   useTaskActions,
@@ -908,5 +908,163 @@ describe('createTask sem crypto.randomUUID (contexto não seguro)', () => {
     const ids = result.current.state.tasks.map((t) => t.id);
     expect(ids).toHaveLength(2);
     expect(new Set(ids).size).toBe(2);
+  });
+});
+
+// v2-semana-calendario T7: marca de atraso nas ações (AD-013).
+describe('marca de atraso nas ações (v2-semana-calendario)', () => {
+  const marked: Task = {
+    id: 'atrasada',
+    title: 'Pagar conta',
+    date: '2026-12-14',
+    time: '09:00',
+    state: 'pending',
+    priority: 'low',
+    order: 0,
+    overdueSince: '2026-12-10',
+  };
+  const yesterday: Task = {
+    id: 'ontem',
+    title: 'Ligar',
+    date: '2026-12-12',
+    time: null,
+    state: 'pending',
+    priority: null,
+    order: 0,
+    overdueSince: null,
+  };
+
+  const savedTasks = (): Task[] => JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}').tasks;
+  const savedById = (id: string) => savedTasks().find((t) => t.id === id);
+  const stateById = (tasks: Task[], id: string) => tasks.find((t) => t.id === id);
+
+  function renderSeeded() {
+    window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 3, tasks: [marked, yesterday] }));
+    return renderHook(() => useProbe(), { wrapper });
+  }
+
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('createTask grava a tarefa nova com overdueSince: null, no estado e no storage', () => {
+    const { result } = renderHook(() => useProbe(), { wrapper });
+
+    act(() => {
+      result.current.createTask({ title: 'Nova', date: '2026-12-15', time: null, priority: null });
+    });
+
+    expect(result.current.state.tasks[0].overdueSince).toBeNull();
+    expect(savedTasks()[0].overdueSince).toBeNull();
+  });
+
+  it('ATR-04: ciclar a tarefa atrasada até Concluída remove a marca no estado e no storage, na mesma gravação', () => {
+    const { result } = renderSeeded();
+
+    act(() => {
+      result.current.cycleState('atrasada'); // pending → in_progress
+    });
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+    act(() => {
+      result.current.cycleState('atrasada'); // in_progress → done
+    });
+
+    expect(setItemSpy).toHaveBeenCalledTimes(1);
+    expect(stateById(result.current.state.tasks, 'atrasada')).toMatchObject({ state: 'done', overdueSince: null });
+    expect(savedById('atrasada')).toMatchObject({ state: 'done', overdueSince: null });
+  });
+
+  it('ATR-04: updateTask com estado Concluída remove a marca no estado e no storage', () => {
+    const { result } = renderSeeded();
+
+    act(() => {
+      result.current.updateTask({ ...marked, state: 'done' });
+    });
+
+    expect(stateById(result.current.state.tasks, 'atrasada')).toMatchObject({ state: 'done', date: '2026-12-14', overdueSince: null });
+    expect(savedById('atrasada')).toMatchObject({ state: 'done', date: '2026-12-14', overdueSince: null });
+  });
+
+  it.each([
+    ['título', { title: 'Pagar conta de luz' }],
+    ['horário', { time: '18:30' }],
+    ['prioridade', { priority: 'high' as const }],
+    ['estado Em andamento', { state: 'in_progress' as const }],
+  ])('ATR-06: editar %s pelo modal mantém a marca', (_label, patch) => {
+    const { result } = renderSeeded();
+
+    act(() => {
+      result.current.updateTask({ ...marked, ...patch });
+    });
+
+    expect(stateById(result.current.state.tasks, 'atrasada')).toMatchObject({ ...patch, overdueSince: '2026-12-10' });
+    expect(savedById('atrasada')).toMatchObject({ ...patch, overdueSince: '2026-12-10' });
+  });
+
+  it('ATR-06: ciclar a prioridade mantém a marca', () => {
+    const { result } = renderSeeded();
+
+    act(() => {
+      result.current.cyclePriority('atrasada');
+    });
+
+    expect(stateById(result.current.state.tasks, 'atrasada')).toMatchObject({ priority: 'medium', overdueSince: '2026-12-10' });
+    expect(savedById('atrasada')).toMatchObject({ priority: 'medium', overdueSince: '2026-12-10' });
+  });
+
+  it('ATR-06: ciclar o estado para Em andamento mantém a marca', () => {
+    const { result } = renderSeeded();
+
+    act(() => {
+      result.current.cycleState('atrasada');
+    });
+
+    expect(stateById(result.current.state.tasks, 'atrasada')).toMatchObject({ state: 'in_progress', overdueSince: '2026-12-10' });
+    expect(savedById('atrasada')).toMatchObject({ state: 'in_progress', overdueSince: '2026-12-10' });
+  });
+
+  it('ATR-01: o rollover grava a marca no estado e no storage numa única escrita', () => {
+    const { result } = renderSeeded();
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+    act(() => {
+      result.current.applyRollover('2026-12-14');
+    });
+
+    expect(setItemSpy).toHaveBeenCalledTimes(1);
+    expect(stateById(result.current.state.tasks, 'ontem')).toMatchObject({ date: '2026-12-14', overdueSince: '2026-12-12' });
+    expect(savedById('ontem')).toMatchObject({ date: '2026-12-14', overdueSince: '2026-12-12' });
+  });
+
+  it.each<[string, (actions: ReturnType<typeof useProbe>) => { ok: boolean }]>([
+    ['createTask', (a) => a.createTask({ title: 'Nova', date: '2026-12-15', time: null, priority: null })],
+    ['updateTask (concluir)', (a) => a.updateTask({ ...marked, state: 'done' })],
+    ['updateTask (mudar a data)', (a) => a.updateTask({ ...marked, date: '2026-12-16' })],
+    ['deleteTask', (a) => a.deleteTask('atrasada')],
+    ['cycleState', (a) => a.cycleState('atrasada')],
+    ['cyclePriority', (a) => a.cyclePriority('atrasada')],
+    ['moveTaskToDate', (a) => a.moveTaskToDate('atrasada', '2026-12-16')],
+    ['applyRollover', (a) => a.applyRollover('2026-12-14')],
+  ])('ATR-09: %s com a gravação falhando deixa estado e storage idênticos', (_label, run) => {
+    const { result } = renderSeeded();
+    const stateBefore = result.current.state.tasks;
+    const storageBefore = window.localStorage.getItem(TASKS_STORAGE_KEY);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota exceeded');
+    });
+
+    let actionResult: { ok: boolean } | undefined;
+    act(() => {
+      actionResult = run(result.current);
+    });
+
+    expect(actionResult?.ok).toBe(false);
+    expect(result.current.state.tasks).toBe(stateBefore);
+    expect(result.current.state.tasks).toEqual([marked, yesterday]);
+    expect(window.localStorage.getItem(TASKS_STORAGE_KEY)).toBe(storageBefore);
   });
 });

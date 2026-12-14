@@ -334,14 +334,15 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Três botões com os nomes acessíveis exatos da NAV-05; Enter e Espaço chamam os handlers (via `<button>` nativo, `tagName` conferido)
-- [ ] `isCurrent` → "Voltar para hoje" com `aria-disabled="true"`, continua focável, clique não chama `onToday` (NAV-04)
-- [ ] O texto do anúncio aparece na região `aria-live="polite"` (NAV-06)
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos; arquivos +1
+- [x] Três botões com os nomes acessíveis exatos da NAV-05; Enter e Espaço chamam os handlers (via `<button>` nativo, `tagName` conferido)
+- [x] `isCurrent` → "Voltar para hoje" com `aria-disabled="true"`, continua focável, clique não chama `onToday` (NAV-04)
+- [x] O texto do anúncio aparece na região `aria-live="polite"` (NAV-06)
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos; arquivos +1
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

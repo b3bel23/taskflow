@@ -203,9 +203,9 @@ semana e do formato salvo definidos aqui.
 | NAV-01 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
 | NAV-02 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
 | NAV-03 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
-| NAV-04 | P1: Navegar entre semanas | T9, T17 | In Tasks |
-| NAV-05 | P1: Navegar entre semanas | T9, T17, T22 | In Tasks |
-| NAV-06 | P1: Navegar entre semanas | T9, T17 | In Tasks |
+| NAV-04 | P1: Navegar entre semanas | T9, T17 | Implementing |
+| NAV-05 | P1: Navegar entre semanas | T9, T17, T22 | Implementing |
+| NAV-06 | P1: Navegar entre semanas | T9, T17 | Implementing |
 | NAV-07 | P1: Navegar entre semanas | T8, T17 | Implementing |
 | NAV-08 | P1: Navegar entre semanas | T15, T20 | In Tasks |
 | NAV-09 | P1: Navegar entre semanas | T8, T17 | Implementing |

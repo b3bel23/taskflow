@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import App from './App';
 import { TASKS_STORAGE_KEY } from './storage/tasksStorage';
 import { THEME_STORAGE_KEY } from './storage/themeStorage';
@@ -91,5 +91,46 @@ describe('App', () => {
     expect(
       screen.getByText('Não foi possível carregar as tarefas salvas — começando do zero.'),
     ).toBeTruthy();
+  });
+
+  // DADOS-03/DADOS-04: dado ilegível nunca é sobrescrito só por abrir o app.
+  // Carga, rollover ao montar e o timer de virada de dia não podem gravar a
+  // chave de tarefas; o dado original fica byte a byte até a pessoa agir.
+  it.each([
+    ['JSON inválido', '{not valid json'],
+    [
+      'v3 sem o campo overdueSince',
+      JSON.stringify({
+        schemaVersion: 3,
+        tasks: [
+          { id: 't1', title: 'A', date: '2026-09-10', time: null, state: 'pending', priority: 'high', order: 0 },
+        ],
+      }),
+    ],
+    ['schemaVersion desconhecido', JSON.stringify({ schemaVersion: 999, tasks: [] })],
+  ])('DADOS-03/04: dado ilegível (%s) mostra o aviso e nunca é sobrescrito ao abrir o app', (_label, raw) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-09-18T12:00:00'));
+    try {
+      window.localStorage.setItem(TASKS_STORAGE_KEY, raw);
+      const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+      render(<App />);
+      expect(
+        screen.getByText('Não foi possível carregar as tarefas salvas — começando do zero.'),
+      ).toBeTruthy();
+
+      // Passa da meia-noite com o app aberto: o timer de virada de dia roda.
+      act(() => {
+        vi.advanceTimersByTime(13 * 60 * 60 * 1000);
+      });
+
+      const taskWrites = setItemSpy.mock.calls.filter(([key]) => key === TASKS_STORAGE_KEY);
+      expect(taskWrites).toHaveLength(0);
+      expect(window.localStorage.getItem(TASKS_STORAGE_KEY)).toBe(raw);
+    } finally {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    }
   });
 });

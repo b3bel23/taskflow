@@ -387,14 +387,15 @@ T16 → T22
 
 **Done when**:
 
-- [ ] `App.test`: clicar › muda o rótulo para a semana seguinte; "Voltar para hoje" retorna (NAV-01/02/03)
-- [ ] Criar, concluir, excluir e mover uma tarefa da semana visível atualiza o contador na mesma renderização (CONT-03)
-- [ ] `Header.test`: título e `ThemeToggle` continuam presentes
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos
+- [x] `App.test`: clicar › muda o rótulo para a semana seguinte; "Voltar para hoje" retorna (NAV-01/02/03)
+- [x] Criar, concluir, excluir e mover uma tarefa da semana visível atualiza o contador na mesma renderização (CONT-03)
+- [x] `Header.test`: título e `ThemeToggle` continuam presentes
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

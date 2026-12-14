@@ -19,3 +19,10 @@
     padding: var(--spacing-3);
   }
 }
+
+.week {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--spacing-4);
+}

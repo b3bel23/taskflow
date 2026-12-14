@@ -1,17 +1,31 @@
 import { Header } from './components/Header/Header';
 import { PersistenceNotice } from './components/PersistenceNotice/PersistenceNotice';
 import { WeekView } from './components/WeekView/WeekView';
+import { countWeekProgress } from './state/selectors';
 import { TaskProvider, useTaskContext } from './state/TaskContext';
+import { useCalendarWeek } from './state/useCalendarWeek';
 import { ThemeProvider } from './state/ThemeContext';
 
 // `TaskProvider` precisa envolver qualquer árvore que leia `useTaskContext` —
 // `AppShell` existe só para poder chamar o hook dentro do Provider.
 function AppShell() {
   const { state } = useTaskContext();
+  const calendar = useCalendarWeek();
+  const counter = countWeekProgress(state.tasks, calendar.days);
 
   return (
     <>
-      <Header />
+      <Header
+        navigation={{
+          label: calendar.label,
+          isCurrent: calendar.isCurrent,
+          onPrev: calendar.goPrev,
+          onNext: calendar.goNext,
+          onToday: calendar.goToday,
+          announcement: calendar.navigationAnnouncement,
+        }}
+        counter={counter}
+      />
       <PersistenceNotice loadError={state.loadError} />
       <WeekView />
     </>

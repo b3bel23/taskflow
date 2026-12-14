@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import App from './App';
+import { formatDayHeading } from './constants/week';
 import { TASKS_STORAGE_KEY } from './storage/tasksStorage';
 import { THEME_STORAGE_KEY } from './storage/themeStorage';
 
@@ -132,5 +133,102 @@ describe('App', () => {
       vi.restoreAllMocks();
       vi.useRealTimers();
     }
+  });
+
+  // v2-semana-calendario T11. Relógio fixo na quarta 2026-09-16: a semana
+  // atual vai de segunda 14 a domingo 20.
+  describe('navegação de semana e contador no cabeçalho', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date('2026-09-16T12:00:00'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function seed(tasks: { id: string; title: string; date: string; state?: string; order?: number }[]) {
+      window.localStorage.setItem(
+        TASKS_STORAGE_KEY,
+        JSON.stringify({
+          schemaVersion: 3,
+          tasks: tasks.map((t, index) => ({
+            id: t.id,
+            title: t.title,
+            date: t.date,
+            time: null,
+            state: t.state ?? 'pending',
+            priority: null,
+            order: t.order ?? index,
+            overdueSince: null,
+          })),
+        }),
+      );
+    }
+
+    function dayColumn(date: string): HTMLElement {
+      return screen.getByRole('heading', { name: formatDayHeading(date) }).closest('section') as HTMLElement;
+    }
+
+    it('NAV-01/02/03: › mostra a semana seguinte, ‹ a anterior e "Voltar para hoje" retorna à atual', () => {
+      render(<App />);
+      expect(screen.getByText('14 – 20 set')).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Próxima semana' }));
+      expect(screen.getByText('21 – 27 set')).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Voltar para hoje' }));
+      expect(screen.getByText('14 – 20 set')).toBeTruthy();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Semana anterior' }));
+      expect(screen.getByText('7 – 13 set')).toBeTruthy();
+    });
+
+    it('CONT-01/04: o contador mostra concluídas/total da semana visível e "Semana 0/0" numa semana vazia', () => {
+      seed([
+        { id: 'a', title: 'A', date: '2026-09-17', state: 'done' },
+        { id: 'b', title: 'B', date: '2026-09-18' },
+        { id: 'c', title: 'C', date: '2026-09-19' },
+      ]);
+      render(<App />);
+
+      expect(screen.getByLabelText('1 de 3 tarefas concluídas nesta semana').textContent).toBe('Semana 1/3');
+
+      fireEvent.click(screen.getByRole('button', { name: 'Próxima semana' }));
+      expect(screen.getByLabelText('0 de 0 tarefas concluídas nesta semana').textContent).toBe('Semana 0/0');
+    });
+
+    it('CONT-03: criar, concluir, mover para fora da semana e excluir atualizam o contador', () => {
+      seed([
+        { id: 'a', title: 'A', date: '2026-09-17', state: 'done' },
+        { id: 'b', title: 'B', date: '2026-09-18' },
+        { id: 'c', title: 'C', date: '2026-09-19' },
+      ]);
+      render(<App />);
+
+      // criar: 1/3 -> 1/4
+      fireEvent.click(within(dayColumn('2026-09-17')).getByRole('button', { name: '+ Adicionar tarefa' }));
+      fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Nova' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Adicionar tarefa' }));
+      expect(screen.getByLabelText('1 de 4 tarefas concluídas nesta semana').textContent).toBe('Semana 1/4');
+
+      // concluir B (pendente -> em andamento -> concluída): 1/4 -> 2/4
+      const columnB = dayColumn('2026-09-18');
+      fireEvent.click(within(columnB).getByRole('button', { name: 'Pendente' }));
+      fireEvent.click(within(columnB).getByRole('button', { name: 'Em andamento' }));
+      expect(screen.getByLabelText('2 de 4 tarefas concluídas nesta semana').textContent).toBe('Semana 2/4');
+
+      // mover C para 21/09 (fora da semana visível 14–20): 2/4 -> 2/3
+      fireEvent.click(within(dayColumn('2026-09-19')).getByText('C'));
+      fireEvent.change(screen.getByLabelText('Dia'), { target: { value: '2026-09-21' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+      expect(screen.getByLabelText('2 de 3 tarefas concluídas nesta semana').textContent).toBe('Semana 2/3');
+
+      // excluir a concluída A: 2/3 -> 1/2
+      fireEvent.click(within(dayColumn('2026-09-17')).getByText('A'));
+      fireEvent.click(screen.getByRole('button', { name: 'Excluir tarefa' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
+      expect(screen.getByLabelText('1 de 2 tarefas concluídas nesta semana').textContent).toBe('Semana 1/2');
+    });
   });
 });

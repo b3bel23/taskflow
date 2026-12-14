@@ -13,6 +13,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     state: 'pending',
     priority: null,
     order: 0,
+    overdueSince: null,
     ...overrides,
   };
 }

@@ -166,13 +166,14 @@ T16 → T22
 
 **Done when**:
 
-- [ ] `npm run build` sem erros de tipo (inclui testes e `e2e/`)
-- [ ] Nenhum teste existente alterado além de fixtures (`overdueSince: null`); nenhuma asserção removida ou afrouxada
-- [ ] Gate check passes: `npm run build && npx vitest run --maxWorkers=1`
-- [ ] Test count: igual ao da T2 (sem testes novos, sem deleções)
+- [x] `npm run build` sem erros de tipo (inclui testes e `e2e/`)
+- [x] Nenhum teste existente alterado além de fixtures (`overdueSince: null`); nenhuma asserção removida ou afrouxada
+- [x] Gate check passes: `npm run build && npx vitest run --maxWorkers=1`
+- [x] Test count: igual ao da T2 (sem testes novos, sem deleções)
 
 **Tests**: unit
 **Gate**: build
+**Status**: ✅ Complete
 
 ---
 

@@ -11,6 +11,7 @@ function makeTask(overrides: Partial<Task>): Task {
     state: overrides.state ?? 'pending',
     priority: overrides.priority ?? null,
     order: overrides.order ?? 0,
+    overdueSince: overrides.overdueSince ?? null,
   };
 }
 

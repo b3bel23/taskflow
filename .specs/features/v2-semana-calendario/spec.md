@@ -223,7 +223,7 @@ semana e do formato salvo definidos aqui.
 | DADOS-02 | P1: Atrasadas e v3 | T4, T18 | In Tasks |
 | DADOS-03 | P1: Atrasadas e v3 | T4, T18 | In Tasks |
 | DADOS-04 | P1: Atrasadas e v3 | T4, T21 | In Tasks |
-| DADOS-05 | P1: Atrasadas e v3 | T3, T4, T5, T6, T18 | In Tasks |
+| DADOS-05 | P1: Atrasadas e v3 | T3, T4, T5, T6, T18 | Implementing |
 | DADOS-06 | P1: Atrasadas e v3 | T4, T18 | In Tasks |
 | CONT-01 | P2: Contador | T6, T10, T17 | In Tasks |
 | CONT-02 | P2: Contador | T10, T17 | In Tasks |

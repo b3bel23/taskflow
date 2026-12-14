@@ -25,9 +25,13 @@ import { closeOrderGap, isTaskCompleted } from './selectors';
 // inteiramente (comparação de referência barata, AD-8: só `src/storage/`
 // toca a API de persistência), em vez de persistir a cada tick do timer de
 // 60s (Story 5.3) mesmo sem nada a rolar.
+// v2-semana-calendario T3: `date` pode ser `null` (tarefa sem data). Por
+// ora só o tipo pede a guarda; a regra de rollover com marca vem na T5.
+type DatedTask = Task & { date: string };
+
 export function applyRollover(tasks: Task[], todayISO: string): Task[] {
   const overdue = tasks
-    .filter((task) => !isTaskCompleted(task) && task.date < todayISO)
+    .filter((task): task is DatedTask => task.date !== null && !isTaskCompleted(task) && task.date < todayISO)
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.order - b.order));
   if (overdue.length === 0) {
     return tasks;

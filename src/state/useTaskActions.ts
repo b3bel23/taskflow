@@ -31,7 +31,7 @@ export interface CreateTaskInput {
 export interface UpdateTaskInput {
   id: string;
   title: string;
-  date: string;
+  date: string | null;
   time: string | null;
   priority: Priority | null;
   state: TaskState;
@@ -93,6 +93,7 @@ export function useTaskActions(): TaskActions {
         state: 'pending',
         priority,
         order: getNextOrderInGroup(state.tasks, date),
+        overdueSince: null,
       };
 
       const result = saveTasks([...state.tasks, task]);

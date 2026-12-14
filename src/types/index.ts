@@ -32,12 +32,17 @@ export type Priority = 'high' | 'medium' | 'low';
 // posicional nenhum — nunca mais participa de agrupamento/ordenação (AD-7
 // obsoleto, `PriorityZone`/`groupKey` por prioridade removidos no Epic 4
 // revisado).
+//
+// v2-semana-calendario (AD-014, formato v3): `date` pode ser `null` (tarefa
+// "Sem data", D4; a UI vem na F4) e `overdueSince` guarda a data ISO de onde
+// o rollover tirou a tarefa (D2), ou `null` quando ela não está atrasada.
 export interface Task {
   id: string;
   title: string;
-  date: string;
+  date: string | null;
   time: string | null;
   state: TaskState;
   priority: Priority | null;
   order: number;
+  overdueSince: string | null;
 }

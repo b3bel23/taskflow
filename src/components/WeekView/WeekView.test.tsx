@@ -309,6 +309,7 @@ describe('WeekView', () => {
         state: overrides.state ?? 'pending',
         priority: overrides.priority ?? null,
         order: overrides.order ?? 0,
+        overdueSince: overrides.overdueSince ?? null,
       };
       window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, tasks: [task] }));
       return task;

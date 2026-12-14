@@ -38,6 +38,7 @@ function seed(tasks: Partial<Task>[]) {
     state: t.state ?? 'pending',
     priority: t.priority ?? null,
     order: t.order ?? index,
+    overdueSince: t.overdueSince ?? null,
   }));
   window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, tasks: full }));
 }

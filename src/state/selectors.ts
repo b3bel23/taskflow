@@ -39,7 +39,7 @@ export function sortTasksInDay(tasks: Task[], date: string): Task[] {
 // 2026-09-18: escopo passa de `(day, priority)` para `(date)` — Prioridade
 // deixou de agrupar/ordenar qualquer coisa, virou puro atributo visual,
 // Epic 7).
-export function getNextOrderInGroup(tasks: Task[], date: string): number {
+export function getNextOrderInGroup(tasks: Task[], date: string | null): number {
   return tasks.filter((t) => t.date === date).length;
 }
 
@@ -57,7 +57,7 @@ export function getNextOrderInGroup(tasks: Task[], date: string): number {
 // 2.2/6.1) quanto por `moveTaskToDate` (arraste, Story 4.2 revisada); nesta
 // última, é a ÚNICA mutação que o arraste aplica (nunca título/Horário/
 // Prioridade/Estado).
-export function reassignDate(tasks: Task[], id: string, date: string): Task[] {
+export function reassignDate(tasks: Task[], id: string, date: string | null): Task[] {
   const target = tasks.find((t) => t.id === id);
   if (!target || target.date === date) {
     return tasks;
@@ -81,7 +81,7 @@ export function reassignDate(tasks: Task[], id: string, date: string): Task[] {
 // reimplementar o mesmo laço (retro Epics 5-7, F2/A1: a 4ª cópia esqueceu a
 // invariante e duplicou `order`). Só toca as tarefas da `date` informada;
 // tarefa que já está com o `order` certo mantém a mesma referência de objeto.
-export function closeOrderGap(tasks: Task[], date: string): Task[] {
+export function closeOrderGap(tasks: Task[], date: string | null): Task[] {
   const group = tasks.filter((t) => t.date === date).sort((a, b) => a.order - b.order);
   const newOrder = new Map(group.map((t, i) => [t.id, i]));
   return tasks.map((t) => {

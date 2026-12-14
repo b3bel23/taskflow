@@ -17,6 +17,7 @@ const sampleTask: Task = {
   state: 'pending',
   priority: 'high',
   order: 0,
+  overdueSince: null,
 };
 
 // `day: 'mon'` (formato v1) na data real correspondente dentro da janela
@@ -222,7 +223,7 @@ describe('tasksStorage', () => {
         expect(byId.get('sex')?.date).toBe('2026-09-18');
         // Nenhuma data migrada fica no passado.
         for (const task of result.tasks) {
-          expect(task.date >= '2026-09-18').toBe(true);
+          expect(task.date !== null && task.date >= '2026-09-18').toBe(true);
         }
 
         vi.useRealTimers();

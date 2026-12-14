@@ -23,7 +23,11 @@ function renderModal(onClose = vi.fn()) {
   return onClose;
 }
 
-function makeTask(overrides: Partial<Task> = {}): Task {
+// v2-semana-calendario T3: `Task.date` pode ser `null`, mas estas fixtures
+// sempre têm data (a coluna e o modal recebem uma data concreta).
+type DatedTask = Task & { date: string };
+
+function makeTask(overrides: Partial<DatedTask> = {}): DatedTask {
   return {
     id: 't1',
     title: 'Revisar PR',
@@ -32,6 +36,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     state: 'pending',
     priority: null,
     order: 0,
+    overdueSince: null,
     ...overrides,
   };
 }
@@ -40,7 +45,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
 // init lazy de `TaskContext` (`loadTasks()`) só roda na primeira
 // renderização, então isto garante que `updateTask` encontre a tarefa em
 // `state.tasks` (mesmo caminho real: editar uma tarefa já persistida).
-function renderEditModal(task: Task, onClose = vi.fn()) {
+function renderEditModal(task: DatedTask, onClose = vi.fn()) {
   window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, tasks: [task] }));
   render(
     <TaskProvider>
@@ -54,7 +59,7 @@ function renderEditModal(task: Task, onClose = vi.fn()) {
 // aberto com os dados antigos: o `TaskProvider` carrega um estado *sem* a
 // tarefa (retrospectiva Epic 2, achado 3), mas o modal (que recebeu `task`
 // via prop antes disso acontecer) ainda a exibe normalmente.
-function renderEditModalForMissingTask(task: Task, onClose = vi.fn()) {
+function renderEditModalForMissingTask(task: DatedTask, onClose = vi.fn()) {
   window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, tasks: [] }));
   render(
     <TaskProvider>

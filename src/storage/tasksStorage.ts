@@ -158,6 +158,7 @@ function migrateFromV1(tasksV1: TaskV1[]): Task[] {
     state: task.state,
     priority: task.priority,
     order: task.order,
+    overdueSince: null,
   }));
 
   // Mesma regra de renumeração do resto do app (`closeOrderGap`), aplicada a

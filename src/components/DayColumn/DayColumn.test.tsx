@@ -7,7 +7,11 @@ import { TaskProvider } from '../../state/TaskContext';
 import { TASKS_STORAGE_KEY } from '../../storage/tasksStorage';
 import type { Task } from '../../types';
 
-function makeTask(overrides: Partial<Task> = {}): Task {
+// v2-semana-calendario T3: `Task.date` pode ser `null`, mas estas fixtures
+// sempre têm data (a coluna e o modal recebem uma data concreta).
+type DatedTask = Task & { date: string };
+
+function makeTask(overrides: Partial<DatedTask> = {}): DatedTask {
   return {
     id: overrides.id ?? 't1',
     title: overrides.title ?? 'Tarefa',
@@ -16,6 +20,7 @@ function makeTask(overrides: Partial<Task> = {}): Task {
     state: overrides.state ?? 'pending',
     priority: overrides.priority ?? null,
     order: overrides.order ?? 0,
+    overdueSince: overrides.overdueSince ?? null,
   };
 }
 
@@ -39,7 +44,7 @@ describe('DayColumn', () => {
   // montar `DayColumn` — usado pelos testes de edição (Story 2.2), ciclo de
   // Estado (Story 3.1) e ciclo de Prioridade (Story 7.2), que precisam da
   // mesma tarefa já existente em `TaskContext`.
-  function renderWithTask(task: Task) {
+  function renderWithTask(task: DatedTask) {
     window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, tasks: [task] }));
     return render(
       <TaskProvider>

@@ -165,7 +165,7 @@ describe('tasksStorage', () => {
 
     // Story 5.1: migração de schemaVersion 1 -> 2.
     describe('migração de schemaVersion 1 para 2', () => {
-      it('migração básica: cada tarefa v1 ganha `date` dentro da janela hoje..hoje+6, `time: null`, e é regravada como schemaVersion 2', () => {
+      it('DADOS-02: migração básica v1 → v3: cada tarefa v1 ganha `date` dentro da janela hoje..hoje+6, `time: null`, `overdueSince: null`, e é regravada como schemaVersion 3', () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date('2026-09-18T12:00:00')); // sexta-feira
 
@@ -191,11 +191,12 @@ describe('tasksStorage', () => {
           state: 'pending',
           priority: 'high',
           order: 0,
+          overdueSince: null,
         });
 
-        // Regravado imediatamente como schemaVersion 2 (Boundaries "Always").
+        // Regravado imediatamente como schemaVersion 3 (AD-014).
         const saved = JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}');
-        expect(saved.schemaVersion).toBe(2);
+        expect(saved.schemaVersion).toBe(3);
         expect(saved.tasks).toEqual(result.tasks);
 
         vi.useRealTimers();
@@ -247,7 +248,7 @@ describe('tasksStorage', () => {
         vi.useRealTimers();
       });
 
-      it('já em schemaVersion 2: não roda migração nenhuma (idempotente) — lê direto', () => {
+      it('DADOS-01: já em schemaVersion 2: migra para v3 e regrava o envelope como v3, com as mesmas tarefas + overdueSince: null', () => {
         window.localStorage.setItem(
           TASKS_STORAGE_KEY,
           JSON.stringify({ schemaVersion: 2, tasks: [sampleTask] }),
@@ -257,8 +258,12 @@ describe('tasksStorage', () => {
 
         const result = loadTasks();
 
-        expect(result).toEqual({ tasks: [sampleTask], loadError: false });
-        expect(setItemSpy).not.toHaveBeenCalled();
+        expect(result).toEqual({ tasks: [{ ...sampleTask, overdueSince: null }], loadError: false });
+        expect(setItemSpy).toHaveBeenCalledTimes(1);
+        expect(JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '')).toEqual({
+          schemaVersion: 3,
+          tasks: [{ ...sampleTask, overdueSince: null }],
+        });
       });
 
       it('migração + escrita de regravação falha: ainda retorna as tarefas migradas em memória (loadError: false), nunca trava', () => {
@@ -371,13 +376,13 @@ describe('tasksStorage', () => {
   });
 
   describe('saveTasks', () => {
-    it('escreve o envelope {schemaVersion: 2, tasks} e retorna {ok: true}', () => {
+    it('DADOS-01 / AD-014: escreve o envelope {schemaVersion: 3, tasks} e retorna {ok: true}', () => {
       const result = saveTasks([sampleTask]);
 
       expect(result).toEqual({ ok: true });
       expect(JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '')).toEqual({
-        schemaVersion: 2,
-        tasks: [sampleTask],
+        schemaVersion: 3,
+        tasks: [{ ...sampleTask, overdueSince: null }],
       });
     });
 

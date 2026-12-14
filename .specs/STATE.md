@@ -23,7 +23,7 @@
 - **Trade-off**: Tudo é síncrono, limitado à cota do navegador e preso a um navegador/computador. Mudar o formato exige migração e um `schemaVersion` novo.
 - **Scope**: `src/storage/`, `src/types/`. Origem: BMAD AD-2, Story 5.1.
 - **Date**: 2026-09-10 (v2: 2026-09-18)
-- **Status**: active
+- **Status**: superseded by AD-014
 
 ### AD-003
 - **Decision**: O risco de perda de dados é mitigado por um aviso permanente na tela, sem exportação nem backup.
@@ -87,7 +87,7 @@
 - **Trade-off**: Tarefas concluídas fora da janela ficam invisíveis, porque não há tela de Histórico.
 - **Scope**: `WeekView`, `src/state/applyRollover.ts`. Origem: BMAD AD-10/AD-11.
 - **Date**: 2026-09-18
-- **Status**: active
+- **Status**: superseded by AD-013
 
 ### AD-011
 - **Decision**: As abas se sincronizam pelo evento `storage`: a aba relê via `loadTasks`/`loadTheme` e só adota o valor se ele for legível. Se duas abas editam o mesmo item, vale a última gravação.
@@ -105,13 +105,29 @@
 - **Date**: 2026-12-14
 - **Status**: active
 
+### AD-013
+- **Decision**: A semana exibida é a semana de calendário **segunda a domingo**, navegável sem limite (‹ ›, "Voltar para hoje"). A semana visível é estado de tela, nunca persistido. O dono do relógio (`today`, checado a cada ~60 s) é um único hook (`useCalendarWeek`). Se a pessoa estava na semana atual, a tela acompanha a virada; se não, fica onde está. O rollover continua: tarefas não concluídas com data passada vão direto para hoje, numa única gravação, e guardam a data de onde saíram (`overdueSince`, a mais antiga). A marca some ao concluir ou ao mudar a data de propósito. Dias anteriores a hoje não recebem tarefas (sem criação nem drop).
+- **Reason**: Decisões D1 e D2 da v2 (Isabel, 2026-12-14). A v2 quer ser "tipo um calendário" sem perder o foco semanal, e saber desde quando uma tarefa está atrasada.
+- **Trade-off**: Na sexta, só sábado e domingo ficam à frente na tela. Para planejar além, é preciso navegar. Semanas passadas só mostram tarefas concluídas.
+- **Scope**: `src/constants/week.ts`, `src/state/` (rollover, selectors, `useCalendarWeek`), `WeekView`, `DayColumn`, `Header`. Feature `v2-semana-calendario`.
+- **Date**: 2026-12-14
+- **Status**: active
+
+### AD-014
+- **Decision**: O envelope de `taskflow:tasks` passa a ser `{ schemaVersion: 3, tasks }`, com `Task.date: string | null` (null = "Sem data") e `Task.overdueSince: string | null` (só com data, e anterior a ela). A leitura migra v1 → v2 → v3 e v2 → v3 e regrava v3. Um `schemaVersion` desconhecido ou dado ilegível faz o app começar vazio com aviso. A chave `taskflow:theme` não muda.
+- **Reason**: D2 e D4 exigem os dois campos. Uma única subida evita duas migrações (A10).
+- **Trade-off**: Uma aba antiga da v1.0 não lê v3 e, se usada, pode gravar v2 por cima (risco A13 aceito). Toda leitura de `task.date` precisa tratar `null`.
+- **Scope**: `src/storage/tasksStorage.ts`, `src/types/`, todo código que lê `Task.date`. Substitui a AD-002 (mantém o resto dela: duas chaves independentes e começar vazio com aviso).
+- **Date**: 2026-12-14
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: nenhuma em andamento (`.specs/` recém-criado; mapeamento em `.specs/CODEBASE.md`)
-- **Phase / Task**: —
-- **Completed**: mapeamento do código v1.0.0; baseline unitário verde (25 arquivos / 400 testes, `npx vitest run --maxWorkers=1`, 2026-12-14). E2E não rodado nesta sessão.
+- **Feature**: `.specs/features/v2-semana-calendario/` (F1 da v2)
+- **Phase / Task**: Design e Tasks escritos e validados (`validate_tasks.py`: 0 erros, 3 avisos justificados), aguardando aprovação da Isabel antes do Execute
+- **Completed**: spec aprovada (A1–A14 confirmadas); design.md (abordagem 1: hook `useCalendarWeek` no AppShell); AD-013 e AD-014 registradas (substituem AD-010 e AD-002); tasks.md com 22 tasks em 4 fases e os 50 requisitos ligados a tasks; F6 aprovada para depois da F5; decisão de cor da segunda registrada no ROADMAP
 - **In-progress** (file:line): none
-- **Next step**: Receber da Isabel a spec do redesign v2 (primeira feature do TLC) e rodar o Specify. O backlog do CODEBASE.md §6 fica para depois.
-- **Blockers**: none
-- **Uncommitted files**: none
-- **Branch**: v2-redesign (igual a `main`, sem commits próprios)
+- **Next step**: com a aprovação, começar a T1 (lote A: T1–T7), inline ou com sub-agentes, conforme a escolha da Isabel
+- **Blockers**: aprovação do design e das tasks; escolha da execução (sub-agentes ou inline)
+- **Uncommitted files**: `.specs/` (ROADMAP, STATE, features/v2-semana-calendario/*, features/aviso-falha-ao-salvar/spec.md)
+- **Branch**: v2-redesign

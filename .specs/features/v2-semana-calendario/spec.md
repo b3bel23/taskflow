@@ -219,12 +219,12 @@ semana e do formato salvo definidos aqui.
 | ATR-07 | P1: Atrasadas e v3 | T5 | In Tasks |
 | ATR-08 | P1: Atrasadas e v3 | T5, T20 | In Tasks |
 | ATR-09 | P1: Atrasadas e v3 | T7, T21 | In Tasks |
-| DADOS-01 | P1: Atrasadas e v3 | T4, T18 | In Tasks |
-| DADOS-02 | P1: Atrasadas e v3 | T4, T18 | In Tasks |
-| DADOS-03 | P1: Atrasadas e v3 | T4, T18 | In Tasks |
-| DADOS-04 | P1: Atrasadas e v3 | T4, T21 | In Tasks |
+| DADOS-01 | P1: Atrasadas e v3 | T4, T18 | Implementing |
+| DADOS-02 | P1: Atrasadas e v3 | T4, T18 | Implementing |
+| DADOS-03 | P1: Atrasadas e v3 | T4, T18 | Implementing |
+| DADOS-04 | P1: Atrasadas e v3 | T4, T21 | Implementing |
 | DADOS-05 | P1: Atrasadas e v3 | T3, T4, T5, T6, T18 | Implementing |
-| DADOS-06 | P1: Atrasadas e v3 | T4, T18 | In Tasks |
+| DADOS-06 | P1: Atrasadas e v3 | T4, T18 | Implementing |
 | CONT-01 | P2: Contador | T6, T10, T17 | In Tasks |
 | CONT-02 | P2: Contador | T10, T17 | In Tasks |
 | CONT-03 | P2: Contador | T11, T17 | In Tasks |

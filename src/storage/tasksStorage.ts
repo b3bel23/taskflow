@@ -9,10 +9,12 @@ import type { DayOfWeek, Priority, Task, TaskState } from '../types';
 export const TASKS_STORAGE_KEY = 'taskflow:tasks';
 
 // Story 5.1: `schemaVersion` sobe de 1 para 2 — `Task.day` (`DayOfWeek`)
-// virou `Task.date` (ISO real) + `Task.time`. `schemaVersion === 1` migra via
-// `migrateFromV1` (abaixo); qualquer outro valor ≠ 1 e ≠ 2 continua no
-// caminho de `loadError` já existente (dado ilegível).
-const CURRENT_SCHEMA_VERSION = 2;
+// virou `Task.date` (ISO real) + `Task.time`.
+// v2-semana-calendario (AD-014): sobe de 2 para 3 — `Task.date` pode ser
+// `null` ("Sem data") e entra `Task.overdueSince`. v1 e v2 migram para v3 na
+// leitura e são regravados; qualquer outro valor continua no caminho de
+// `loadError` (dado ilegível).
+const CURRENT_SCHEMA_VERSION = 3;
 
 interface TasksEnvelope {
   schemaVersion: number;
@@ -75,12 +77,12 @@ function hasUniqueIds(tasks: { id: string }[]): boolean {
   return new Set(tasks.map((task) => task.id)).size === tasks.length;
 }
 
-// Valida a forma de uma Tarefa individual no formato ATUAL (`schemaVersion:
-// 2`) — o envelope (`schemaVersion` + `Array.isArray(tasks)`) sozinho
+// Valida a forma de uma Tarefa individual no formato `schemaVersion: 2`
+// (regra inalterada desde a v1; só usada pela migração v2 → v3) — o envelope (`schemaVersion` + `Array.isArray(tasks)`) sozinho
 // deixaria passar um array de itens malformados como "válido". Um item que
 // falhe aqui é tratado como o mesmo dado corrompido do resto de `loadTasks`
 // (mesmo caminho de `loadError`).
-function isValidTask(value: unknown): value is Task {
+function isValidTaskV2(value: unknown): value is Omit<Task, 'overdueSince'> {
   if (typeof value !== 'object' || value === null) {
     return false;
   }
@@ -102,7 +104,50 @@ function isValidTask(value: unknown): value is Task {
   );
 }
 
-// Mesma validação de forma que `isValidTask`, mas para o formato ANTIGO
+function isValidISODate(value: unknown): value is string {
+  return typeof value === 'string' && ISO_DATE_PATTERN.test(value) && isCalendarValidISODate(value);
+}
+
+// Formato atual (`schemaVersion: 3`, AD-014): as regras da v2, mas `date` pode
+// ser `null`, e `overdueSince` é `null` ou uma data ISO válida estritamente
+// anterior a `date` (que então não pode ser `null`) — DADOS-04.
+function isValidTaskV3(value: unknown): value is Task {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+
+  const candidate = value as Record<string, unknown>;
+  const { date, overdueSince } = candidate;
+
+  return (
+    typeof candidate.id === 'string' &&
+    candidate.id.length > 0 &&
+    typeof candidate.title === 'string' &&
+    (date === null || isValidISODate(date)) &&
+    (overdueSince === null || (isValidISODate(overdueSince) && typeof date === 'string' && overdueSince < date)) &&
+    (candidate.time === null || isValidTime(candidate.time)) &&
+    VALID_TASK_STATES.includes(candidate.state as TaskState) &&
+    (candidate.priority === null || VALID_PRIORITIES.includes(candidate.priority as Priority)) &&
+    typeof candidate.order === 'number' &&
+    Number.isFinite(candidate.order)
+  );
+}
+
+// Migra uma tarefa v2 para v3 (DADOS-01): mesmos campos, sem marca de atraso.
+function migrateFromV2(task: Omit<Task, 'overdueSince'>): Task {
+  return {
+    id: task.id,
+    title: task.title,
+    date: task.date,
+    time: task.time,
+    state: task.state,
+    priority: task.priority,
+    order: task.order,
+    overdueSince: null,
+  };
+}
+
+// Mesma validação de forma que `isValidTaskV2`, mas para o formato ANTIGO
 // (`schemaVersion: 1`, `day: DayOfWeek` em vez de `date`/`time`) — só usada
 // pelo caminho de migração em `loadTasks`. Um item malformado aqui também
 // cai no mesmo caminho de `loadError` (nunca migra parcialmente).
@@ -174,13 +219,13 @@ function migrateFromV1(tasksV1: TaskV1[]): Task[] {
 // forma inválida) cai no mesmo estado vazio, mas sinaliza `loadError` para
 // a UI mostrar o aviso uma vez.
 //
-// Story 5.1: `schemaVersion === 1` é o único valor que migra — via
-// `migrateFromV1`, seguido de regravação imediata como `schemaVersion: 2`
-// (`saveTasks`). Se essa regravação falhar, `loadTasks` ainda retorna as
-// tarefas migradas para uso nesta sessão (`loadError: false`); a
+// `schemaVersion` 1 (via `migrateFromV1`) e 2 (via `migrateFromV2`) migram
+// para v3, seguidos de regravação imediata como `schemaVersion: 3`
+// (`saveTasks`, AD-014). Se essa regravação falhar, `loadTasks` ainda retorna
+// as tarefas migradas para uso nesta sessão (`loadError: false`); a
 // persistência é re-tentada na próxima mutação normal do app (nenhum retry
-// automático aqui). Qualquer outro `schemaVersion` ≠ 1 e ≠
-// `CURRENT_SCHEMA_VERSION` continua no caminho de dado ilegível já existente.
+// automático aqui). v3 é lido sem regravar. Qualquer outro `schemaVersion`
+// continua no caminho de dado ilegível já existente.
 export function loadTasks(): LoadTasksResult {
   try {
     const raw = window.localStorage.getItem(TASKS_STORAGE_KEY);
@@ -202,10 +247,21 @@ export function loadTasks(): LoadTasksResult {
       return { tasks: migrated, loadError: false };
     }
 
+    if (parsed?.schemaVersion === 2) {
+      if (!Array.isArray(parsed.tasks) || !parsed.tasks.every(isValidTaskV2) || !hasUniqueIds(parsed.tasks)) {
+        return { tasks: [], loadError: true };
+      }
+
+      const migrated = parsed.tasks.map(migrateFromV2);
+      // Mesmo tratamento da migração v1: falha na regravação é ignorada aqui.
+      saveTasks(migrated);
+      return { tasks: migrated, loadError: false };
+    }
+
     if (
       parsed?.schemaVersion !== CURRENT_SCHEMA_VERSION ||
       !Array.isArray(parsed.tasks) ||
-      !parsed.tasks.every(isValidTask) ||
+      !parsed.tasks.every(isValidTaskV3) ||
       !hasUniqueIds(parsed.tasks)
     ) {
       return { tasks: [], loadError: true };

@@ -485,3 +485,175 @@ describe('subscribeToTasksStorage', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 });
+
+// v2-semana-calendario T4: persistência v3 (AD-014).
+describe('tasksStorage v3 (v2-semana-calendario)', () => {
+  const readSaved = () => JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? 'null');
+
+  // Tarefas como a v1.0 grava em `schemaVersion: 2`: sem o campo `overdueSince`.
+  const v2Tasks = [
+    { id: 'a', title: 'Pagar conta', date: '2026-09-21', time: '09:30', state: 'pending', priority: 'high', order: 0 },
+    { id: 'b', title: 'Ler livro', date: '2026-09-21', time: null, state: 'done', priority: null, order: 1 },
+    { id: 'c', title: 'Correr', date: '2026-09-25', time: '18:00', state: 'in_progress', priority: 'low', order: 0 },
+  ];
+
+  const v3Task: Task = {
+    id: 'v3',
+    title: 'Atrasada',
+    date: '2026-12-14',
+    time: null,
+    state: 'pending',
+    priority: 'medium',
+    order: 0,
+    overdueSince: '2026-12-12',
+  };
+
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('DADOS-01: v2 sem overdueSince → mesmas tarefas e campos + overdueSince: null, storage regravado como v3', () => {
+    window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, tasks: v2Tasks }));
+
+    const result = loadTasks();
+
+    const expected = v2Tasks.map((task) => ({ ...task, overdueSince: null }));
+    expect(result).toEqual({ tasks: expected, loadError: false });
+    expect(readSaved()).toEqual({ schemaVersion: 3, tasks: expected });
+  });
+
+  it('DADOS-01: o v3 regravado, relido, não migra nem regrava de novo', () => {
+    window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 2, tasks: v2Tasks }));
+    const first = loadTasks();
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+    const second = loadTasks();
+
+    expect(second).toEqual(first);
+    expect(setItemSpy).not.toHaveBeenCalled();
+  });
+
+  it('DADOS-02: v1 → v3 sem perder tarefa, com as datas da migração v1 (hoje = sex 2026-09-18) e overdueSince: null', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-09-18T12:00:00'));
+    window.localStorage.setItem(
+      TASKS_STORAGE_KEY,
+      JSON.stringify({
+        schemaVersion: 1,
+        tasks: [
+          { id: 'seg', title: 'Segunda', day: 'mon', state: 'pending', priority: 'high', order: 0 },
+          { id: 'sex', title: 'Sexta', day: 'fri', state: 'done', priority: null, order: 0 },
+          { id: 'dom', title: 'Domingo', day: 'sun', state: 'in_progress', priority: 'low', order: 0 },
+        ],
+      }),
+    );
+
+    const result = loadTasks();
+
+    const expected = [
+      { id: 'seg', title: 'Segunda', date: '2026-09-21', time: null, state: 'pending', priority: 'high', order: 0, overdueSince: null },
+      { id: 'sex', title: 'Sexta', date: '2026-09-18', time: null, state: 'done', priority: null, order: 0, overdueSince: null },
+      { id: 'dom', title: 'Domingo', date: '2026-09-20', time: null, state: 'in_progress', priority: 'low', order: 0, overdueSince: null },
+    ];
+    expect(result).toEqual({ tasks: expected, loadError: false });
+    expect(readSaved()).toEqual({ schemaVersion: 3, tasks: expected });
+  });
+
+  it('v3 válido (com marca de atraso) é lido como está, sem regravar', () => {
+    window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 3, tasks: [v3Task] }));
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+    expect(loadTasks()).toEqual({ tasks: [v3Task], loadError: false });
+    expect(setItemSpy).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['0', { schemaVersion: 0, tasks: [v3Task] }],
+    ['4', { schemaVersion: 4, tasks: [v3Task] }],
+    ['ausente', { tasks: [v3Task] }],
+  ])('DADOS-03: schemaVersion %s → vazio com loadError, sem lançar', (_label, envelope) => {
+    window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(envelope));
+
+    let result: LoadTasksResult | undefined;
+    expect(() => {
+      result = loadTasks();
+    }).not.toThrow();
+    expect(result).toEqual({ tasks: [], loadError: true });
+  });
+
+  it.each([
+    ['data inexistente', { date: '2026-02-30' }],
+    ['date em formato não ISO', { date: '14/12/2026' }],
+  ])('DADOS-03: item v3 ilegível (%s) → vazio com loadError', (_label, patch) => {
+    window.localStorage.setItem(
+      TASKS_STORAGE_KEY,
+      JSON.stringify({ schemaVersion: 3, tasks: [{ ...v3Task, overdueSince: null, ...patch }] }),
+    );
+
+    expect(loadTasks()).toEqual({ tasks: [], loadError: true });
+  });
+
+  it.each([
+    ['não ISO', { overdueSince: '12/12/2026' }],
+    ['inexistente no calendário', { overdueSince: '2026-02-30' }],
+    ['de outro tipo', { overdueSince: 20261212 }],
+    ['ausente', { overdueSince: undefined }],
+    ['igual à data', { overdueSince: '2026-12-14' }],
+    ['posterior à data', { overdueSince: '2026-12-15' }],
+    ['com data nula', { date: null, overdueSince: '2026-12-12' }],
+  ])('DADOS-04: overdueSince %s → vazio com loadError', (_label, patch) => {
+    window.localStorage.setItem(
+      TASKS_STORAGE_KEY,
+      JSON.stringify({ schemaVersion: 3, tasks: [{ ...v3Task, id: 'ok', overdueSince: null }, { ...v3Task, ...patch }] }),
+    );
+
+    expect(loadTasks()).toEqual({ tasks: [], loadError: true });
+  });
+
+  it('DADOS-05: tarefa com date: null carrega sem erro e é regravada intacta', () => {
+    const semData: Task = { ...v3Task, id: 'sem-data', date: null, overdueSince: null };
+    window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 3, tasks: [semData, v3Task] }));
+
+    const loaded = loadTasks();
+    expect(loaded).toEqual({ tasks: [semData, v3Task], loadError: false });
+
+    expect(saveTasks(loaded.tasks)).toEqual({ ok: true });
+    expect(readSaved()).toEqual({ schemaVersion: 3, tasks: [semData, v3Task] });
+  });
+
+  describe('sincronização entre abas', () => {
+    const otherTab = () => window.dispatchEvent(new StorageEvent('storage', { key: TASKS_STORAGE_KEY }));
+
+    it('DADOS-06: outra aba grava v3 válido → notifica as tarefas com a marca de atraso', () => {
+      const onChange = vi.fn();
+      const unsubscribe = subscribeToTasksStorage(onChange);
+      window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 3, tasks: [v3Task] }));
+
+      otherTab();
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith([v3Task]);
+      expect((onChange.mock.calls[0][0] as Task[])[0].overdueSince).toBe('2026-12-12');
+      unsubscribe();
+    });
+
+    it('DADOS-06: outra aba grava v3 inválido (overdueSince posterior à data) → não notifica', () => {
+      const onChange = vi.fn();
+      const unsubscribe = subscribeToTasksStorage(onChange);
+      window.localStorage.setItem(
+        TASKS_STORAGE_KEY,
+        JSON.stringify({ schemaVersion: 3, tasks: [{ ...v3Task, overdueSince: '2026-12-20' }] }),
+      );
+
+      otherTab();
+
+      expect(onChange).not.toHaveBeenCalled();
+      unsubscribe();
+    });
+  });
+});

@@ -192,17 +192,18 @@ T16 → T22
 
 **Done when**:
 
-- [ ] v2 lido → tarefas iguais + `overdueSince: null`, storage regravado como v3 (DADOS-01)
-- [ ] v1 lido → mesmas datas que a migração v1 atual + `overdueSince: null`, gravado como v3 (DADOS-02)
-- [ ] `schemaVersion` 0, 4 e ausente → vazio com `loadError` (DADOS-03)
-- [ ] `overdueSince` inválida, igual ou posterior à data, ou com data nula → `loadError` (DADOS-04)
-- [ ] Tarefa com `date: null` carrega e é regravada intacta (DADOS-05)
-- [ ] Evento `storage` com v3 válido notifica as tarefas com a marca; v3 inválido não notifica (DADOS-06)
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos; nenhum teste v1/v2 existente removido
+- [x] v2 lido → tarefas iguais + `overdueSince: null`, storage regravado como v3 (DADOS-01)
+- [x] v1 lido → mesmas datas que a migração v1 atual + `overdueSince: null`, gravado como v3 (DADOS-02)
+- [x] `schemaVersion` 0, 4 e ausente → vazio com `loadError` (DADOS-03)
+- [x] `overdueSince` inválida, igual ou posterior à data, ou com data nula → `loadError` (DADOS-04)
+- [x] Tarefa com `date: null` carrega e é regravada intacta (DADOS-05)
+- [x] Evento `storage` com v3 válido notifica as tarefas com a marca; v3 inválido não notifica (DADOS-06)
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos; nenhum teste v1/v2 existente removido
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

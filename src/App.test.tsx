@@ -245,5 +245,29 @@ describe('App', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
       expect(screen.getByLabelText('1 de 2 tarefas concluídas nesta semana').textContent).toBe('Semana 1/2');
     });
+
+    it('CONT-03: mover uma tarefa de outra semana para dentro da semana visível atualiza o contador das duas semanas', () => {
+      seed([
+        { id: 'y', title: 'Y', date: '2026-09-17' },
+        { id: 'x', title: 'X', date: '2026-09-21' },
+      ]);
+      render(<App />);
+      expect(screen.getByLabelText('0 de 1 tarefas concluídas nesta semana').textContent).toBe('Semana 0/1');
+
+      // Na semana seguinte (21–27 set), X é a única tarefa: 0/1.
+      fireEvent.click(screen.getByRole('button', { name: 'Próxima semana' }));
+      expect(screen.getByLabelText('0 de 1 tarefas concluídas nesta semana').textContent).toBe('Semana 0/1');
+
+      // Move X para 19/09 pelo modal: sai da semana seguinte (0/1 -> 0/0)...
+      fireEvent.click(within(dayColumn('2026-09-21')).getByText('X'));
+      fireEvent.change(screen.getByLabelText('Dia'), { target: { value: '2026-09-19' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+      expect(screen.getByLabelText('0 de 0 tarefas concluídas nesta semana').textContent).toBe('Semana 0/0');
+
+      // ...e entra na semana atual (0/1 -> 0/2).
+      fireEvent.click(screen.getByRole('button', { name: 'Voltar para hoje' }));
+      expect(screen.getByLabelText('0 de 2 tarefas concluídas nesta semana').textContent).toBe('Semana 0/2');
+      expect(within(dayColumn('2026-09-19')).getByText('X')).toBeTruthy();
+    });
   });
 });

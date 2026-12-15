@@ -577,12 +577,13 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Cada AC listada tem teste; o storage é lido com `page.evaluate` para conferir `schemaVersion: 3` e os campos
-- [ ] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/persistence.spec.ts`
-- [ ] Test count: ≥ 6 (v1) + novos
+- [x] Cada AC listada tem teste; o storage é lido com `page.evaluate` para conferir `schemaVersion: 3` e os campos
+- [x] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/persistence.spec.ts`
+- [x] Test count: ≥ 6 (v1) + novos
 
 **Tests**: e2e
 **Gate**: full
+**Status**: ✅ Complete
 
 ---
 

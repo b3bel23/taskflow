@@ -468,14 +468,15 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Editar tarefa de data passada → 8 opções, a primeira é a data dela, selecionada; salvar sem mexer mantém a data
-- [ ] Editar tarefa de data futura além de hoje+6 → mesmo comportamento
-- [ ] Data dentro da janela → 7 opções, como na v1
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos
+- [x] Editar tarefa de data passada → 8 opções, a primeira é a data dela, selecionada; salvar sem mexer mantém a data
+- [x] Editar tarefa de data futura além de hoje+6 → mesmo comportamento
+- [x] Data dentro da janela → 7 opções, como na v1
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
-import { formatDayHeading, getTodayISO, getWeekWindow } from '../../constants/week';
+import { formatDayHeading, getTodayISO, getWeekWindow, parseISODateLocal } from '../../constants/week';
 import { INVALID_TIME_MESSAGE, useTaskActions } from '../../state/useTaskActions';
 import type { Priority, Task, TaskState } from '../../types';
 import styles from './TaskModal.module.css';
@@ -26,6 +26,14 @@ const STATE_OPTIONS: { value: TaskState; label: string }[] = [
   { value: 'in_progress', label: 'Em andamento' },
   { value: 'done', label: 'Concluída' },
 ];
+
+// Opções do seletor de Dia (PAS-05, A12): hoje e os 6 dias seguintes. Se a
+// data atual da tarefa está fora dessa janela (passada ou além de hoje+6), ela
+// vem primeiro, para o seletor nunca perder a data que a tarefa já tem.
+export function optionsForDate(currentDate: string, today: string): string[] {
+  const window = getWeekWindow(parseISODateLocal(today));
+  return window.includes(currentDate) ? window : [currentDate, ...window];
+}
 
 function getFocusable(container: HTMLElement): HTMLElement[] {
   return Array.from(
@@ -72,7 +80,8 @@ export function TaskModal({ date, task, onClose }: TaskModalProps) {
   // muda, em vez de construir 7 `Date` a cada re-render — inclusive a cada
   // tecla digitada no campo Nome.
   const todayISO = getTodayISO();
-  const weekWindow = useMemo(() => getWeekWindow(), [todayISO]);
+  const currentDate = task?.date ?? date;
+  const dayOptions = useMemo(() => optionsForDate(currentDate, todayISO), [currentDate, todayISO]);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
@@ -365,7 +374,7 @@ export function TaskModal({ date, task, onClose }: TaskModalProps) {
                     value={selectedDate}
                     onChange={(event) => setSelectedDate(event.target.value)}
                   >
-                    {weekWindow.map((d) => (
+                    {dayOptions.map((d) => (
                       <option key={d} value={d}>
                         {formatDayHeading(d)}
                       </option>

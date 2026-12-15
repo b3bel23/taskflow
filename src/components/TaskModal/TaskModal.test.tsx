@@ -4,7 +4,7 @@ import { formatDayHeading } from '../../constants/week';
 import { TaskProvider } from '../../state/TaskContext';
 import { TASKS_STORAGE_KEY } from '../../storage/tasksStorage';
 import type { Task } from '../../types';
-import { TaskModal } from './TaskModal';
+import { TaskModal, optionsForDate } from './TaskModal';
 
 // Story 5.1: a janela de dias exibida pelo Modal (`getWeekWindow()`, campo
 // Dia em modo edição) é `hoje..hoje+6` — fixa o "hoje" em todos os testes
@@ -303,6 +303,58 @@ describe('TaskModal — modo edição (Story 2.2)', () => {
 
     const stateOptions = screen.getByLabelText('Estado') as HTMLSelectElement;
     expect(Array.from(stateOptions.options).map((o) => o.value)).toEqual(['pending', 'in_progress', 'done']);
+  });
+
+  // v2-semana-calendario T14 (PAS-05, A12). Hoje = 2026-09-18, janela até 24/09.
+  describe('opções de Dia com a data atual da tarefa (PAS-05)', () => {
+    const dayOptionValues = () =>
+      Array.from((screen.getByLabelText('Dia') as HTMLSelectElement).options).map((o) => o.value);
+
+    it('tarefa de data passada: 8 opções, a primeira é a data dela, selecionada', () => {
+      renderEditModal(makeTask({ date: '2026-09-10', state: 'done' }));
+
+      expect(dayOptionValues()).toEqual([
+        '2026-09-10',
+        '2026-09-18',
+        '2026-09-19',
+        '2026-09-20',
+        '2026-09-21',
+        '2026-09-22',
+        '2026-09-23',
+        '2026-09-24',
+      ]);
+      expect((screen.getByLabelText('Dia') as HTMLSelectElement).value).toBe('2026-09-10');
+    });
+
+    it('tarefa de data além de hoje+6: a data dela vem primeiro, selecionada', () => {
+      renderEditModal(makeTask({ date: '2026-10-05' }));
+
+      expect(dayOptionValues()).toHaveLength(8);
+      expect(dayOptionValues()[0]).toBe('2026-10-05');
+      expect((screen.getByLabelText('Dia') as HTMLSelectElement).value).toBe('2026-10-05');
+    });
+
+    it('salvar sem mexer no Dia mantém a data da tarefa passada', () => {
+      renderEditModal(makeTask({ date: '2026-09-10', state: 'done' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+
+      const saved = JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}').tasks;
+      expect(saved[0].date).toBe('2026-09-10');
+    });
+
+    it('data dentro da janela: 7 opções, como na v1', () => {
+      renderEditModal(makeTask({ date: '2026-09-20' }));
+
+      expect(dayOptionValues()).toHaveLength(7);
+      expect((screen.getByLabelText('Dia') as HTMLSelectElement).value).toBe('2026-09-20');
+    });
+
+    it('optionsForDate: data na janela devolve só a janela; fora dela, a data vem primeiro', () => {
+      expect(optionsForDate('2026-09-24', '2026-09-18')).toHaveLength(7);
+      expect(optionsForDate('2026-09-25', '2026-09-18')[0]).toBe('2026-09-25');
+      expect(optionsForDate('2026-09-17', '2026-09-18')[0]).toBe('2026-09-17');
+    });
   });
 
   it('sem prioridade: campo Prioridade abre em "Sem prioridade" (valor vazio)', () => {

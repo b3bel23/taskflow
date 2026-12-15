@@ -233,7 +233,7 @@ semana e do formato salvo definidos aqui.
 | PAS-02 | P2: Dias passados | T13, T15, T19 | Implementing |
 | PAS-03 | P2: Dias passados | T15, T19 | In Tasks |
 | PAS-04 | P2: Dias passados | T13, T20 | Implementing |
-| PAS-05 | P2: Dias passados | T14, T20 | In Tasks |
+| PAS-05 | P2: Dias passados | T14, T20 | Implementing |
 | EDGE-01 | Edge cases | T1, T17 | Implementing |
 | EDGE-02 | Edge cases | T1, T17 | Implementing |
 | EDGE-03 | Edge cases | T2, T8, T17 | Implementing |

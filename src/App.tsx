@@ -27,7 +27,7 @@ function AppShell() {
         counter={counter}
       />
       <PersistenceNotice loadError={state.loadError} />
-      <WeekView />
+      <WeekView days={calendar.days} today={calendar.today} />
     </>
   );
 }

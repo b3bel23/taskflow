@@ -198,6 +198,21 @@ describe('App', () => {
       expect(screen.getByLabelText('0 de 0 tarefas concluídas nesta semana').textContent).toBe('Semana 0/0');
     });
 
+    it('NAV-10/EDGE-04: tarefas gravadas por outra aba são adotadas e a semana visível continua a mesma', () => {
+      render(<App />);
+      fireEvent.click(screen.getByRole('button', { name: 'Próxima semana' }));
+      expect(screen.getByText('21 – 27 set')).toBeTruthy();
+
+      act(() => {
+        seed([{ id: 'x', title: 'Vinda da outra aba', date: '2026-09-23' }]);
+        window.dispatchEvent(new StorageEvent('storage', { key: TASKS_STORAGE_KEY }));
+      });
+
+      expect(screen.getByText('21 – 27 set')).toBeTruthy();
+      expect(within(dayColumn('2026-09-23')).getByText('Vinda da outra aba')).toBeTruthy();
+      expect(screen.getByLabelText('0 de 1 tarefas concluídas nesta semana')).toBeTruthy();
+    });
+
     it('CONT-03: criar, concluir, mover para fora da semana e excluir atualizam o contador', () => {
       seed([
         { id: 'a', title: 'A', date: '2026-09-17', state: 'done' },

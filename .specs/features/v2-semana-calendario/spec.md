@@ -191,8 +191,8 @@ semana e do formato salvo definidos aqui.
 | -------------- | ----- | ----- | ------ |
 | SEM-01 | P1: Semana seg–dom | T1, T15, T17, T22 | Implementing |
 | SEM-02 | P1: Semana seg–dom | T1, T17 | Implementing |
-| SEM-03 | P1: Semana seg–dom | T15, T17 | In Tasks |
-| SEM-04 | P1: Semana seg–dom | T15, T17 | In Tasks |
+| SEM-03 | P1: Semana seg–dom | T15, T17 | Implementing |
+| SEM-04 | P1: Semana seg–dom | T15, T17 | Implementing |
 | SEM-05 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-06 | P1: Semana seg–dom | T1, T17 | Implementing |
 | SEM-07 | P1: Semana seg–dom | T1, T17 | Implementing |
@@ -207,9 +207,9 @@ semana e do formato salvo definidos aqui.
 | NAV-05 | P1: Navegar entre semanas | T9, T17, T22 | Implementing |
 | NAV-06 | P1: Navegar entre semanas | T9, T17 | Implementing |
 | NAV-07 | P1: Navegar entre semanas | T8, T17 | Implementing |
-| NAV-08 | P1: Navegar entre semanas | T15, T20 | In Tasks |
+| NAV-08 | P1: Navegar entre semanas | T15, T20 | Implementing |
 | NAV-09 | P1: Navegar entre semanas | T8, T17 | Implementing |
-| NAV-10 | P1: Navegar entre semanas | T15, T18 | In Tasks |
+| NAV-10 | P1: Navegar entre semanas | T15, T18 | Implementing |
 | ATR-01 | P1: Atrasadas e v3 | T5, T18 | Implementing |
 | ATR-02 | P1: Atrasadas e v3 | T5 | Implementing |
 | ATR-03 | P1: Atrasadas e v3 | T1, T12, T18 | Implementing |
@@ -231,13 +231,13 @@ semana e do formato salvo definidos aqui.
 | CONT-04 | P2: Contador | T10, T17 | Implementing |
 | PAS-01 | P2: Dias passados | T13, T20 | Implementing |
 | PAS-02 | P2: Dias passados | T13, T15, T19 | Implementing |
-| PAS-03 | P2: Dias passados | T15, T19 | In Tasks |
+| PAS-03 | P2: Dias passados | T15, T19 | Implementing |
 | PAS-04 | P2: Dias passados | T13, T20 | Implementing |
 | PAS-05 | P2: Dias passados | T14, T20 | Implementing |
 | EDGE-01 | Edge cases | T1, T17 | Implementing |
 | EDGE-02 | Edge cases | T1, T17 | Implementing |
 | EDGE-03 | Edge cases | T2, T8, T17 | Implementing |
-| EDGE-04 | Edge cases | T15, T18 | In Tasks |
+| EDGE-04 | Edge cases | T15, T18 | Implementing |
 | EDGE-05 | Edge cases | T21 | In Tasks |
 
 **Coverage:** 50 total, 50 mapped to tasks, 0 unmapped

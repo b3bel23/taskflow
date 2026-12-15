@@ -79,10 +79,10 @@ describe('pickTargetColumn', () => {
 describe('weekKeyboardCoordinates', () => {
   type Args = Parameters<typeof weekKeyboardCoordinates>[1];
 
-  function run(key: string, options: { over?: string | null; card?: RectLike } = {}) {
+  function run(key: string, options: { over?: string | null; card?: RectLike; disabled?: string[] } = {}) {
     const rects = new Map(desktop.map((c) => [c.id, c.rect]));
     const containers = {
-      getEnabled: () => desktop.map((c) => ({ id: c.id })),
+      getEnabled: () => desktop.filter((c) => !options.disabled?.includes(c.id)).map((c) => ({ id: c.id })),
     };
     const event = new KeyboardEvent('keydown', { code: key, cancelable: true });
     const card = options.card ?? { left: 175, top: 20, width: 140, height: 80 };
@@ -112,6 +112,18 @@ describe('weekKeyboardCoordinates', () => {
 
   it('seta para a esquerda vai para a coluna anterior', () => {
     expect(run('ArrowLeft', { over: 'd1' }).result).toEqual({ x: 5, y: 110 });
+  });
+
+  // PAS-03: dia passado = destino desabilitado, fora de `getEnabled()` mesmo
+  // com o retângulo ainda registrado. As setas pulam esse dia.
+  it('PAS-03: coluna desabilitada (dia passado) é pulada: vindo da direita, a seta para a esquerda não pousa nela', () => {
+    // d0 e d1 desabilitadas; o Card está em d2. Seta esquerda não tem destino habilitado.
+    expect(run('ArrowLeft', { over: 'd2', disabled: ['d0', 'd1'] }).result).toBeUndefined();
+  });
+
+  it('PAS-03: a primeira coluna habilitada à frente é a escolhida, ignorando a desabilitada no meio', () => {
+    // d2 desabilitada: de d1, seta direita pula d2 e vai para d3 (left 510 + 75 - 70 = 515).
+    expect(run('ArrowRight', { over: 'd1', disabled: ['d2'] }).result).toEqual({ x: 515, y: 110 });
   });
 
   it('na ponta, sem destino: devolve undefined (o Card não sai do lugar)', () => {

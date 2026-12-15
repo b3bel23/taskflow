@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import type { DndContextProps } from '@dnd-kit/core';
 import { WeekView } from './WeekView';
-import { formatDayHeading } from '../../constants/week';
+import { formatDayHeading, getCalendarWeek } from '../../constants/week';
 import { TaskProvider } from '../../state/TaskContext';
 import { TASKS_STORAGE_KEY } from '../../storage/tasksStorage';
 import type { Task } from '../../types';
@@ -28,6 +28,9 @@ vi.mock('@dnd-kit/core', async (importOriginal) => {
 
 const TODAY = '2026-09-18';
 const TOMORROW = '2026-09-19';
+const YESTERDAY = '2026-09-17';
+// Semana seg–dom que contém TODAY (sexta 18/09): 14/09..20/09.
+const WEEK = getCalendarWeek('2026-09-14');
 
 function seed(tasks: Partial<Task>[]) {
   const full: Task[] = tasks.map((t, index) => ({
@@ -81,7 +84,7 @@ describe('WeekView — fiação do arraste (handleDragEnd)', () => {
     seed([{ id: 'a', title: 'Alvo', priority: 'high', time: '09:30' }]);
     render(
       <TaskProvider>
-        <WeekView />
+        <WeekView days={WEEK} today={TODAY} />
       </TaskProvider>,
     );
 
@@ -98,7 +101,7 @@ describe('WeekView — fiação do arraste (handleDragEnd)', () => {
     seed([{ id: 'a', title: 'Alvo' }]);
     render(
       <TaskProvider>
-        <WeekView />
+        <WeekView days={WEEK} today={TODAY} />
       </TaskProvider>,
     );
 
@@ -108,6 +111,24 @@ describe('WeekView — fiação do arraste (handleDragEnd)', () => {
     expect(savedTasks()[0].date).toBe(TODAY);
   });
 
+  // PAS-02: dia anterior a hoje não aceita soltar; o card volta ao dia de origem.
+  it('PAS-02: soltar num dia anterior a hoje não muda a data da tarefa nem grava nada', () => {
+    seed([{ id: 'a', title: 'Alvo' }]);
+    render(
+      <TaskProvider>
+        <WeekView days={WEEK} today={TODAY} />
+      </TaskProvider>,
+    );
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+    drop('a', YESTERDAY);
+
+    expect(within(column(TODAY)).getByText('Alvo')).toBeTruthy();
+    expect(within(column(YESTERDAY)).queryByText('Alvo')).toBeNull();
+    expect(savedTasks()[0].date).toBe(TODAY);
+    expect(setItemSpy.mock.calls.filter(([key]) => key === TASKS_STORAGE_KEY)).toHaveLength(0);
+  });
+
   it('soltar na própria coluna com a alça em foco não deixa o foco "armado" para roubá-lo depois', () => {
     seed([
       { id: 'a', title: 'Alvo', order: 0 },
@@ -115,7 +136,7 @@ describe('WeekView — fiação do arraste (handleDragEnd)', () => {
     ]);
     render(
       <TaskProvider>
-        <WeekView />
+        <WeekView days={WEEK} today={TODAY} />
       </TaskProvider>,
     );
 

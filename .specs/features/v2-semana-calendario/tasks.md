@@ -495,16 +495,17 @@ T16 → T22
 
 **Done when**:
 
-- [ ] 7 colunas na ordem de `days`; destaque de hoje só quando `today ∈ days` (SEM-03/04)
-- [ ] Teste de drag sintético com destino passado → `moveTaskToDate` não é chamado (PAS-02); `weekKeyboardCoordinates` com coluna desabilitada fora de `getEnabled()` pula o dia passado (PAS-03)
-- [ ] Rollover continua rodando na montagem, na mudança de `today` e na mudança de tarefas (testes atuais de virada de dia adaptados para receber `today` por prop)
-- [ ] Sincronização de outra aba (evento `storage`) não muda a semana visível (NAV-10, EDGE-04)
-- [ ] Adicionar tarefa num dia de semana futura → tarefa com aquela data na coluna (NAV-08)
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1` e `npm run build`
-- [ ] Test count: anterior + novos; testes de janela "hoje + 6" substituídos só onde a regra mudou, com o critério citado no nome do teste
+- [x] 7 colunas na ordem de `days`; destaque de hoje só quando `today ∈ days` (SEM-03/04)
+- [x] Teste de drag sintético com destino passado → `moveTaskToDate` não é chamado (PAS-02); `weekKeyboardCoordinates` com coluna desabilitada fora de `getEnabled()` pula o dia passado (PAS-03)
+- [x] Rollover continua rodando na montagem, na mudança de `today` e na mudança de tarefas (testes atuais de virada de dia adaptados para receber `today` por prop)
+- [x] Sincronização de outra aba (evento `storage`) não muda a semana visível (NAV-10, EDGE-04)
+- [x] Adicionar tarefa num dia de semana futura → tarefa com aquela data na coluna (NAV-08)
+- [x] Gate check passes: `npx vitest run --maxWorkers=1` e `npm run build`
+- [x] Test count: anterior + novos; testes de janela "hoje + 6" substituídos só onde a regra mudou, com o critério citado no nome do teste
 
 **Tests**: unit
 **Gate**: build
+**Status**: ✅ Complete
 
 ---
 

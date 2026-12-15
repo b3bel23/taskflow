@@ -1,17 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { WeekView } from './WeekView';
-import { formatDayHeading, getWeekWindow } from '../../constants/week';
+import { formatDayHeading, getCalendarWeek, getWeekWindow } from '../../constants/week';
 import dayColumnStyles from '../DayColumn/DayColumn.module.css';
 import taskCardStyles from '../TaskCard/TaskCard.module.css';
 import { TaskProvider } from '../../state/TaskContext';
+import { useCalendarWeek } from '../../state/useCalendarWeek';
 import { TASKS_STORAGE_KEY } from '../../storage/tasksStorage';
 import type { Task } from '../../types';
+
+// Liga `WeekView` ao dono real do relógio (`useCalendarWeek`), como o
+// `AppShell` faz, para a virada de dia continuar exercitada de ponta a ponta.
+function WeekViewWithCalendar() {
+  const { days, today } = useCalendarWeek();
+  return <WeekView days={days} today={today} />;
+}
 
 function renderWeekView() {
   return render(
     <TaskProvider>
-      <WeekView />
+      <WeekViewWithCalendar />
     </TaskProvider>,
   );
 }
@@ -48,12 +56,11 @@ function createTask(
 describe('WeekView', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    // Story 5.1: a janela é `hoje..hoje+6` (dinâmica), não mais 7 dias fixos
-    // Segunda->Domingo — fixa o "hoje" em todos os testes para tornar a
-    // janela determinística (mesmo padrão que os testes de destaque já
-    // usavam antes desta história).
+    // v2-semana-calendario: a tela mostra a semana seg–dom que contém hoje
+    // (antes: hoje..hoje+6, Story 5.1). Fixa o "hoje" numa segunda-feira, para
+    // que os 7 dias da semana (14..20/09) sejam todos de hoje em diante.
     vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-09-18T12:00:00')); // sexta-feira
+    vi.setSystemTime(new Date('2026-09-14T12:00:00')); // segunda-feira
   });
 
   afterEach(() => {
@@ -61,16 +68,18 @@ describe('WeekView', () => {
     vi.useRealTimers();
   });
 
-  it('renderiza os 7 dias da janela hoje..hoje+6, todos simultâneos, sem navegação', () => {
+  it('SEM-01: renderiza os 7 dias da semana atual, de segunda a domingo, sem navegação própria', () => {
     renderWeekView();
 
-    const expectedHeadings = getWeekWindow().map(formatDayHeading);
+    const expectedHeadings = getCalendarWeek('2026-09-14').map(formatDayHeading);
     const labels = screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
     expect(labels).toEqual(expectedHeadings);
+    expect(labels[0]).toBe('Segunda-feira, 14/09');
+    expect(labels[6]).toBe('Domingo, 20/09');
     expect(screen.queryAllByRole('button', { name: /próxima|anterior|next|previous/i })).toHaveLength(0);
   });
 
-  it('destaca só a coluna do dia atual (primeira da janela, hoje) quando hoje é um dia de meio de semana', () => {
+  it('SEM-03: destaca só a coluna do dia atual quando hoje é um dia de meio de semana', () => {
     vi.setSystemTime(new Date('2026-09-09T12:00:00')); // quarta-feira
 
     const { container } = renderWeekView();
@@ -81,7 +90,7 @@ describe('WeekView', () => {
     expect(highlighted[0].classList.contains(dayColumnStyles.today)).toBe(true);
   });
 
-  it('a coluna de hoje é sempre a primeira da janela (nunca precisa esperar chegar domingo, por exemplo)', () => {
+  it('SEM-02: com hoje no domingo, a semana vai da segunda anterior até hoje, que é a última coluna', () => {
     vi.setSystemTime(new Date('2026-09-13T12:00:00')); // domingo
 
     const { container } = renderWeekView();
@@ -90,8 +99,49 @@ describe('WeekView', () => {
 
     expect(highlighted).toHaveLength(1);
     expect(highlighted[0].textContent).toContain(formatDayHeading('2026-09-13'));
-    expect(allColumns[0]).toBe(highlighted[0]);
+    expect(allColumns[6]).toBe(highlighted[0]);
+    expect(allColumns[0].textContent).toContain(formatDayHeading('2026-09-07'));
     expect(highlighted[0].classList.contains(dayColumnStyles.today)).toBe(true);
+  });
+
+  it('SEM-04: quando a semana exibida não contém hoje, nenhum dia é destacado', () => {
+    const { container } = render(
+      <TaskProvider>
+        <WeekView days={getCalendarWeek('2026-09-21')} today="2026-09-14" />
+      </TaskProvider>,
+    );
+
+    expect(container.querySelectorAll('[data-today="true"]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-today]')).toHaveLength(7);
+  });
+
+  it('PAS-01: dias anteriores a hoje não têm "+ Adicionar tarefa"; hoje e os seguintes têm', () => {
+    vi.setSystemTime(new Date('2026-09-16T12:00:00')); // quarta-feira
+
+    renderWeekView();
+
+    const hasAddButton = (date: string) => {
+      const column = screen.getByRole('heading', { name: formatDayHeading(date) }).closest('section') as HTMLElement;
+      return within(column).queryByRole('button', { name: '+ Adicionar tarefa' }) !== null;
+    };
+    expect(hasAddButton('2026-09-14')).toBe(false);
+    expect(hasAddButton('2026-09-15')).toBe(false);
+    expect(hasAddButton('2026-09-16')).toBe(true);
+    expect(hasAddButton('2026-09-20')).toBe(true);
+  });
+
+  it('NAV-08: "+ Adicionar tarefa" num dia de uma semana futura cria a tarefa com a data desse dia, na coluna dele', () => {
+    render(
+      <TaskProvider>
+        <WeekView days={getCalendarWeek('2026-09-21')} today="2026-09-14" />
+      </TaskProvider>,
+    );
+
+    const column = createTask(formatDayHeading('2026-09-24'), 'Planejada');
+
+    expect(within(column).getByText('Planejada')).toBeTruthy();
+    const saved = JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}').tasks;
+    expect(saved[0]).toMatchObject({ title: 'Planejada', date: '2026-09-24' });
   });
 
   it('criação feliz: tarefa aparece imediatamente na coluna certa, com Estado pending, e o modal fecha', () => {
@@ -111,7 +161,7 @@ describe('WeekView', () => {
   // crescente; Prioridade nunca influencia a posição.
   it('ordena as tarefas do dia por Horário — sem Horário primeiro, depois crescente; Prioridade não influencia', () => {
     renderWeekView();
-    const heading = formatDayHeading('2026-09-24');
+    const heading = formatDayHeading('2026-09-19');
 
     createTask(heading, 'T-sem-horario');
     createTask(heading, 'T-tarde', { time: '18:00', priority: 'low' });
@@ -149,7 +199,7 @@ describe('WeekView', () => {
   // verdade nem a coluna de onde a tarefa saiu.
   it('editar tarefa mudando o Dia: foco vai para "+ Adicionar tarefa" da coluna de origem, nunca perdido em <body>', () => {
     renderWeekView();
-    const originColumn = createTask(formatDayHeading('2026-09-21'), 'Tarefa a mover');
+    const originColumn = createTask(formatDayHeading('2026-09-17'), 'Tarefa a mover');
 
     fireEvent.click(within(originColumn).getByText('Tarefa a mover'));
     fireEvent.change(screen.getByLabelText('Dia'), { target: { value: '2026-09-18' } });
@@ -161,7 +211,7 @@ describe('WeekView', () => {
 
   it('excluir tarefa: foco vai para "+ Adicionar tarefa" da coluna de origem, nunca perdido em <body>', () => {
     renderWeekView();
-    const column = createTask(formatDayHeading('2026-09-22'), 'Tarefa a excluir');
+    const column = createTask(formatDayHeading('2026-09-18'), 'Tarefa a excluir');
 
     fireEvent.click(within(column).getByText('Tarefa a excluir'));
     fireEvent.click(screen.getByRole('button', { name: 'Excluir tarefa' }));
@@ -181,7 +231,7 @@ describe('WeekView', () => {
 
     it('clique no Indicador de tarefa Pendente muda para Em andamento na hora, sem abrir o Modal', () => {
       renderWeekView();
-      const column = createTask(formatDayHeading('2026-09-21'), 'Tarefa');
+      const column = createTask(formatDayHeading('2026-09-17'), 'Tarefa');
 
       fireEvent.click(within(column).getByRole('button', { name: 'Pendente' }));
 
@@ -191,7 +241,7 @@ describe('WeekView', () => {
 
     it('clique no Indicador de tarefa Em andamento muda para Concluída', () => {
       renderWeekView();
-      const column = createTask(formatDayHeading('2026-09-21'), 'Tarefa');
+      const column = createTask(formatDayHeading('2026-09-17'), 'Tarefa');
 
       fireEvent.click(within(column).getByRole('button', { name: 'Pendente' }));
       fireEvent.click(within(column).getByRole('button', { name: 'Em andamento' }));
@@ -201,7 +251,7 @@ describe('WeekView', () => {
 
     it('clique no Indicador de tarefa Concluída volta a Pendente (wraparound), sem restrição', () => {
       renderWeekView();
-      const column = createTask(formatDayHeading('2026-09-21'), 'Tarefa');
+      const column = createTask(formatDayHeading('2026-09-17'), 'Tarefa');
 
       fireEvent.click(within(column).getByRole('button', { name: 'Pendente' }));
       fireEvent.click(within(column).getByRole('button', { name: 'Em andamento' }));
@@ -212,7 +262,7 @@ describe('WeekView', () => {
 
     it('Card cicla até Concluída e volta a Pendente: as classes completed/titleCompleted aparecem e depois somem', () => {
       renderWeekView();
-      const column = createTask(formatDayHeading('2026-09-21'), 'Tarefa');
+      const column = createTask(formatDayHeading('2026-09-17'), 'Tarefa');
       const card = () => within(column).getByRole('button', { name: /Editar tarefa: Tarefa/ });
       const title = () => within(column).getByText('Tarefa');
 
@@ -232,7 +282,7 @@ describe('WeekView', () => {
 
     it('Indicador em foco: Enter e Espaço ciclam o Estado como o clique', () => {
       renderWeekView();
-      const column = createTask(formatDayHeading('2026-09-21'), 'Tarefa');
+      const column = createTask(formatDayHeading('2026-09-17'), 'Tarefa');
 
       fireEvent.keyDown(within(column).getByRole('button', { name: 'Pendente' }), { key: 'Enter' });
       expect(within(column).getByRole('button', { name: 'Em andamento' })).toBeTruthy();
@@ -243,7 +293,7 @@ describe('WeekView', () => {
 
     it('clicar em qualquer outra área do Card continua abrindo o Modal, sem ciclar o Estado', () => {
       renderWeekView();
-      const column = createTask(formatDayHeading('2026-09-21'), 'Tarefa');
+      const column = createTask(formatDayHeading('2026-09-17'), 'Tarefa');
 
       fireEvent.click(within(column).getByText('Tarefa'));
 
@@ -253,7 +303,7 @@ describe('WeekView', () => {
 
     it('escrita em localStorage falha: Estado exibido não muda, sem nova tentativa automática', () => {
       renderWeekView();
-      const column = createTask(formatDayHeading('2026-09-21'), 'Tarefa');
+      const column = createTask(formatDayHeading('2026-09-17'), 'Tarefa');
 
       vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('quota exceeded');
@@ -266,25 +316,44 @@ describe('WeekView', () => {
     });
   });
 
-  // Story 5.3 (AD-10): timer periódico (~60s) recomputa a janela quando a
-  // data efetivamente muda, mesmo sem reload/foco na aba.
-  describe('Janela avança automaticamente (Story 5.3)', () => {
-    it('timer detecta virada de dia (~60s depois da meia-noite) e recalcula a janela — hoje passa a ser o novo dia', () => {
-      vi.setSystemTime(new Date('2026-09-18T23:59:30'));
-      renderWeekView();
+  // SEM-08/SEM-09: o relógio é do `useCalendarWeek` (AD-013); `WeekView`
+  // recebe `today` e `days` por prop e acompanha a virada de dia e de semana.
+  describe('Destaque de hoje e semana acompanham o relógio (SEM-08, SEM-09)', () => {
+    const highlightedHeading = (container: HTMLElement) =>
+      container.querySelector('[data-today="true"] h2')?.textContent;
 
-      expect(screen.getByRole('heading', { name: formatDayHeading('2026-09-18') })).toBeTruthy();
+    it('SEM-08: virada de dia dentro da semana (~60s depois da meia-noite) move o destaque para o novo dia, sem trocar as colunas', () => {
+      vi.setSystemTime(new Date('2026-09-14T23:59:30'));
+      const { container } = renderWeekView();
+      const headingsBefore = screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
+
+      expect(highlightedHeading(container)).toBe(formatDayHeading('2026-09-14'));
 
       act(() => {
-        vi.setSystemTime(new Date('2026-09-19T00:00:31'));
+        vi.setSystemTime(new Date('2026-09-15T00:00:31'));
         vi.advanceTimersByTime(60_000);
       });
 
-      expect(screen.getByRole('heading', { name: formatDayHeading('2026-09-19') })).toBeTruthy();
-      expect(screen.queryByRole('heading', { name: formatDayHeading('2026-09-18') })).toBeNull();
+      expect(highlightedHeading(container)).toBe(formatDayHeading('2026-09-15'));
+      expect(screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent)).toEqual(headingsBefore);
     });
 
-    it('tick do timer sem virada de dia: janela não recalcula (nenhuma mudança visível)', () => {
+    it('SEM-09: virada de domingo para segunda vendo a semana atual mostra a nova semana, com hoje na primeira coluna', () => {
+      vi.setSystemTime(new Date('2026-09-20T23:59:30'));
+      const { container } = renderWeekView();
+      expect(highlightedHeading(container)).toBe(formatDayHeading('2026-09-20'));
+
+      act(() => {
+        vi.setSystemTime(new Date('2026-09-21T00:00:31'));
+        vi.advanceTimersByTime(60_000);
+      });
+
+      const labels = screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
+      expect(labels).toEqual(getCalendarWeek('2026-09-21').map(formatDayHeading));
+      expect(highlightedHeading(container)).toBe(formatDayHeading('2026-09-21'));
+    });
+
+    it('tick do timer sem virada de dia: nenhuma mudança visível', () => {
       renderWeekView();
       const before = screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
 
@@ -320,11 +389,13 @@ describe('WeekView', () => {
 
       renderWeekView();
 
-      const todayColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-18') }).closest('section');
+      const todayColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-14') }).closest('section');
       expect(within(todayColumn as HTMLElement).getByText('Ficou pra trás')).toBeTruthy();
+      // ATR-03 de ponta a ponta: o card mostra desde quando está atrasada.
+      expect(within(todayColumn as HTMLElement).getByText('Atrasada desde 01/09')).toBeTruthy();
 
       const saved = JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}').tasks;
-      expect(saved[0].date).toBe('2026-09-18');
+      expect(saved[0].date).toBe('2026-09-14');
     });
 
     it('tarefa concluída com date anterior à janela NUNCA sofre rollover — não aparece em nenhuma coluna visível', () => {
@@ -360,10 +431,10 @@ describe('WeekView', () => {
       });
 
       expect(screen.queryByRole('alert')).toBeNull();
-      const todayColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-18') }).closest('section');
+      const todayColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-14') }).closest('section');
       expect(within(todayColumn as HTMLElement).getByText('Ficou pra trás')).toBeTruthy();
       const saved = JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}').tasks;
-      expect(saved[0].date).toBe('2026-09-18');
+      expect(saved[0].date).toBe('2026-09-14');
     });
 
     // Retro Epics 5-7, F3/A2: o `TaskModal` calcula a janela uma vez, na
@@ -372,16 +443,16 @@ describe('WeekView', () => {
     // e o rollover só rodava quando `today` muda, então salvar com essa data
     // deixava a tarefa fora da janela (invisível) até o próximo reload.
     it('modal de edição aberto atravessando a meia-noite: escolher o dia que virou passado não faz a tarefa sumir', () => {
-      vi.setSystemTime(new Date('2026-09-18T23:59:30'));
-      seedTask({ id: 'alvo', title: 'Alvo', date: '2026-09-19', state: 'pending' });
+      vi.setSystemTime(new Date('2026-09-14T23:59:30'));
+      seedTask({ id: 'alvo', title: 'Alvo', date: '2026-09-15', state: 'pending' });
       renderWeekView();
 
-      const tomorrowColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-19') }).closest('section');
+      const tomorrowColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-15') }).closest('section');
       fireEvent.click(within(tomorrowColumn as HTMLElement).getByText('Alvo'));
       expect(screen.getByRole('dialog')).toBeTruthy();
 
       act(() => {
-        vi.setSystemTime(new Date('2026-09-19T00:00:31'));
+        vi.setSystemTime(new Date('2026-09-15T00:00:31'));
         vi.advanceTimersByTime(60_000);
       });
 
@@ -389,9 +460,9 @@ describe('WeekView', () => {
       expect(screen.getByRole('dialog')).toBeTruthy();
 
       // Se o modal ainda oferecer 18/09 (agora no passado), a Isabel pode escolhê-lo.
-      const staleOption = screen.queryByRole('option', { name: formatDayHeading('2026-09-18') });
+      const staleOption = screen.queryByRole('option', { name: formatDayHeading('2026-09-14') });
       if (staleOption) {
-        fireEvent.change(screen.getByLabelText('Dia'), { target: { value: '2026-09-18' } });
+        fireEvent.change(screen.getByLabelText('Dia'), { target: { value: '2026-09-14' } });
       }
       fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
 
@@ -399,7 +470,7 @@ describe('WeekView', () => {
       expect(screen.getByText('Alvo')).toBeTruthy();
       // ...e nunca fica gravada com uma data anterior a hoje.
       const saved = JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}').tasks;
-      expect(saved[0].date >= '2026-09-19').toBe(true);
+      expect(saved[0].date >= '2026-09-15').toBe(true);
     });
 
     // Resíduo cosmético do F3/A2: mesmo com o rollover garantindo que a
@@ -407,23 +478,23 @@ describe('WeekView', () => {
     // oferecendo no <select> de Dia a janela antiga (o dia que virou passado,
     // sem o novo hoje+6).
     it('modal de edição aberto atravessando a meia-noite: o select de Dia passa a listar a janela atual', () => {
-      vi.setSystemTime(new Date('2026-09-18T23:59:30'));
-      seedTask({ id: 'alvo', title: 'Alvo', date: '2026-09-19', state: 'pending' });
+      vi.setSystemTime(new Date('2026-09-14T23:59:30'));
+      seedTask({ id: 'alvo', title: 'Alvo', date: '2026-09-15', state: 'pending' });
       renderWeekView();
 
-      const tomorrowColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-19') }).closest('section');
+      const tomorrowColumn = screen.getByRole('heading', { name: formatDayHeading('2026-09-15') }).closest('section');
       fireEvent.click(within(tomorrowColumn as HTMLElement).getByText('Alvo'));
       const optionValues = () =>
         Array.from((screen.getByLabelText('Dia') as HTMLSelectElement).options).map((option) => option.value);
-      expect(optionValues()).toEqual(getWeekWindow(new Date('2026-09-18T12:00:00')));
+      expect(optionValues()).toEqual(getWeekWindow(new Date('2026-09-14T12:00:00')));
 
       act(() => {
-        vi.setSystemTime(new Date('2026-09-19T00:00:31'));
+        vi.setSystemTime(new Date('2026-09-15T00:00:31'));
         vi.advanceTimersByTime(60_000);
       });
 
       expect(screen.getByRole('dialog')).toBeTruthy();
-      expect(optionValues()).toEqual(getWeekWindow(new Date('2026-09-19T12:00:00')));
+      expect(optionValues()).toEqual(getWeekWindow(new Date('2026-09-15T12:00:00')));
     });
 
     it('rollover com sucesso: nenhum aviso é mostrado', () => {

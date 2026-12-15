@@ -8,7 +8,6 @@ import {
   useSensors,
   type DragEndEvent,
 } from '@dnd-kit/core';
-import { getTodayISO, getWeekWindow } from '../../constants/week';
 import { sortTasksInDay } from '../../state/selectors';
 import { useTaskContext } from '../../state/TaskContext';
 import { useTaskActions } from '../../state/useTaskActions';
@@ -18,12 +17,20 @@ import { weekKeyboardCoordinates } from './keyboardCoordinates';
 import { getDragHandle, isDragHandleFocused } from './dragHandleRegistry';
 import styles from './WeekView.module.css';
 
-// Story 5.3 (AD-10): "checagem a cada ~60s é suficiente — não precisa de
-// precisão de segundo".
-const WINDOW_RECHECK_INTERVAL_MS = 60_000;
+// Repetição do rollover que falhou: ~60s é suficiente (Story 5.3, AD-10).
+const ROLLOVER_RETRY_INTERVAL_MS = 60_000;
 
-// Grade das 7 Colunas do Dia, hoje..hoje+6 (Story 5.2, AD-10), todas
-// simultâneas, sem navegação. Lê `TaskContext` e entrega a cada `DayColumn`
+export interface WeekViewProps {
+  // As 7 datas da semana visível, segunda → domingo (v2-semana-calendario,
+  // AD-013). Quem as calcula é `useCalendarWeek`, no `AppShell`.
+  days: string[];
+  // "Hoje" segundo o mesmo hook — o relógio não vive mais aqui.
+  today: string;
+}
+
+// Grade das 7 Colunas do Dia da semana visível (v2-semana-calendario: seg →
+// dom, navegável; antes era hoje..hoje+6, Story 5.2/AD-10), todas
+// simultâneas. Lê `TaskContext` e entrega a cada `DayColumn`
 // só as tarefas da sua própria Data, já ordenadas por Horário
 // (`sortTasksInDay`, Story 6.2) — `DayColumn` só renderiza o que recebe,
 // nunca filtra/ordena por conta própria.
@@ -38,15 +45,9 @@ const WINDOW_RECHECK_INTERVAL_MS = 60_000;
 // "sortable" e, com `useDraggable` puro, nunca movia o Card (comprovado em
 // navegador real — retro do hardening v1.0). O nosso decide o destino pela
 // geometria das colunas (7, 4 ou 1 por linha, conforme o layout).
-export function WeekView() {
+export function WeekView({ days, today }: WeekViewProps) {
   const { state } = useTaskContext();
   const { moveTaskToDate, applyRollover } = useTaskActions();
-
-  // Story 5.3: a janela vira estado React (inicializada uma vez por
-  // montagem via inicializador preguiçoso) para poder ser recalculada pelo
-  // timer abaixo sem depender de nada externo forçando um re-render.
-  const [week, setWeek] = useState<string[]>(() => getWeekWindow());
-  const today = week[0];
 
   // Foco pós-mudança de Data (Boundaries "Foco", Story 4.2): a tarefa
   // movida sai da lista de uma coluna e entra em outra — o React desmonta o
@@ -66,7 +67,10 @@ export function WeekView() {
   const handleDragEnd = useCallback(
     (event: DragEndEvent) => {
       const change = resolveWeekDragChange(event);
-      if (!change) {
+      // Dia anterior a hoje não recebe tarefas (PAS-02). O destino desabilitado
+      // (`DayColumn`) já impede o `over` na prática; isto garante o mesmo para
+      // qualquer evento que chegue com um dia passado.
+      if (!change || change.date < today) {
         return;
       }
 
@@ -83,7 +87,7 @@ export function WeekView() {
         focusRestoreTaskIdRef.current = change.id;
       }
     },
-    [moveTaskToDate, state.tasks],
+    [moveTaskToDate, state.tasks, today],
   );
 
   useEffect(() => {
@@ -109,8 +113,8 @@ export function WeekView() {
   // — a ref abaixo dá acesso à versão atual).
   //
   // Se a escrita falhar (`saveTasks` → `{ ok: false }`, ex. cota cheia), as
-  // tarefas atrasadas continuam com a `date` antiga — fora da janela, ou seja,
-  // invisíveis em qualquer coluna. Por isso o resultado não é ignorado:
+  // tarefas atrasadas continuam com a `date` antiga, num dia passado e sem a
+  // marca de atrasada. Por isso o resultado não é ignorado:
   // `rolloverFailed` mostra um aviso e o timer abaixo repete a tentativa a
   // cada tick até dar certo. `applyRolloverRef` evita que o `setInterval`
   // enxergue um `state.tasks` velho (a identidade do callback muda a cada
@@ -126,18 +130,17 @@ export function WeekView() {
     setRolloverFailed(!applyRolloverRef.current(today).ok);
   }, [today, state.tasks]);
 
-  // Story 5.3 (AD-10): timer periódico (~60s) comparando a data corrente com
-  // a usada para calcular `week` — só recomputa (e portanto só re-renderiza)
-  // quando a data efetivamente mudou, nunca a cada tick. Sem virada de dia,
-  // só repete o rollover quando a tentativa anterior falhou.
+  // Timer de nova tentativa: só existe enquanto o rollover está falhando. A
+  // virada de dia não é detectada aqui — `useCalendarWeek` é o dono do
+  // relógio (AD-013) e entrega um `today` novo por prop, o que dispara o
+  // efeito acima.
   useEffect(() => {
+    if (!rolloverFailed) {
+      return;
+    }
     const intervalId = window.setInterval(() => {
-      if (getTodayISO() !== today) {
-        setWeek(getWeekWindow());
-      } else if (rolloverFailed) {
-        setRolloverFailed(!applyRolloverRef.current(today).ok);
-      }
-    }, WINDOW_RECHECK_INTERVAL_MS);
+      setRolloverFailed(!applyRolloverRef.current(today).ok);
+    }, ROLLOVER_RETRY_INTERVAL_MS);
 
     return () => window.clearInterval(intervalId);
   }, [today, rolloverFailed]);
@@ -150,8 +153,15 @@ export function WeekView() {
         </p>
       )}
       <main className={styles.grid}>
-        {week.map((date) => (
-          <DayColumn key={date} date={date} isToday={date === today} tasks={sortTasksInDay(state.tasks, date)} />
+        {days.map((date) => (
+          <DayColumn
+            key={date}
+            date={date}
+            isToday={date === today}
+            isPast={date < today}
+            today={today}
+            tasks={sortTasksInDay(state.tasks, date)}
+          />
         ))}
       </main>
     </DndContext>

@@ -238,7 +238,7 @@ semana e do formato salvo definidos aqui.
 | EDGE-02 | Edge cases | T1, T17 | Implementing |
 | EDGE-03 | Edge cases | T2, T8, T17 | Implementing |
 | EDGE-04 | Edge cases | T15, T18 | Implementing |
-| EDGE-05 | Edge cases | T21 | In Tasks |
+| EDGE-05 | Edge cases | T21 | Implementing |
 
 **Coverage:** 50 total, 50 mapped to tasks, 0 unmapped
 

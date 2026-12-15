@@ -551,13 +551,14 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Um teste por AC listada (ou `test.describe` com o id no nome)
-- [ ] Domingo como hoje → hoje na última coluna (SEM-02); semana com 29/02/2028 (EDGE-01); semana com mudança de horário de verão num fuso com DST (EDGE-02)
-- [ ] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/week.spec.ts`
-- [ ] Test count: E2E de `week.spec.ts` ≥ 9 (o da v1) + novos
+- [x] Um teste por AC listada (ou `test.describe` com o id no nome)
+- [x] Domingo como hoje → hoje na última coluna (SEM-02); semana com 29/02/2028 (EDGE-01); semana com mudança de horário de verão num fuso com DST (EDGE-02)
+- [x] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/week.spec.ts`
+- [x] Test count: E2E de `week.spec.ts` ≥ 9 (o da v1) + novos
 
 **Tests**: e2e
 **Gate**: full
+**Status**: ✅ Complete
 
 ---
 

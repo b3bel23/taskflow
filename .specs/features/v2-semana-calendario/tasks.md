@@ -526,12 +526,13 @@ T16 → T22
 
 **Done when**:
 
-- [ ] `makeTask` ganha `overdueSince: null` por padrão
-- [ ] `npm run build` (tsc inclui `e2e/`) sem erros
-- [ ] Gate check passes: `npm run build && npx vitest run --maxWorkers=1`
+- [x] `makeTask` ganha `overdueSince: null` por padrão
+- [x] `npm run build` (tsc inclui `e2e/`) sem erros
+- [x] Gate check passes: `npm run build && npx vitest run --maxWorkers=1`
 
 **Tests**: none
 **Gate**: build
+**Status**: ✅ Complete
 
 ---
 

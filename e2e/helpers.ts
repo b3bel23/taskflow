@@ -5,6 +5,11 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export const NOW = '2026-09-18T12:00:00-03:00';
 export const TODAY = '2026-09-18';
 
+// Segunda-feira 14/09/2026: para os testes que precisam de vários dias à
+// frente (na sexta, a semana seg-dom só tem sábado e domingo adiante).
+export const MONDAY_NOW = '2026-09-14T12:00:00-03:00';
+export const MONDAY = '2026-09-14';
+
 const WEEKDAYS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
 
 // `YYYY-MM-DD` + n dias, em aritmética de calendário puro (sem `Date` local,
@@ -13,6 +18,19 @@ export function addDays(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number);
   const date = new Date(Date.UTC(y, m - 1, d + days));
   return date.toISOString().slice(0, 10);
+}
+
+// Segunda-feira da semana que contém a data (domingo -> segunda anterior).
+export function weekStart(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const weekday = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return addDays(iso, -((weekday + 6) % 7));
+}
+
+// As 7 datas da semana seg -> dom que contém a data.
+export function weekDays(iso: string): string[] {
+  const start = weekStart(iso);
+  return Array.from({ length: 7 }, (_, i) => addDays(start, i));
 }
 
 // Rótulo de coluna exatamente como o app mostra: "Sexta-feira, 18/09".
@@ -30,13 +48,15 @@ export interface StoredTask {
   state: 'pending' | 'in_progress' | 'done';
   priority: 'high' | 'medium' | 'low' | null;
   order: number;
+  overdueSince: string | null;
 }
 
 export function makeTask(overrides: Partial<StoredTask> & Pick<StoredTask, 'id' | 'title'>): StoredTask {
-  return { date: TODAY, time: null, state: 'pending', priority: null, order: 0, ...overrides };
+  return { date: TODAY, time: null, state: 'pending', priority: null, order: 0, overdueSince: null, ...overrides };
 }
 
 export const envelope = (tasks: StoredTask[]) => JSON.stringify({ schemaVersion: 2, tasks });
+export const envelopeV3 = (tasks: StoredTask[]) => JSON.stringify({ schemaVersion: 3, tasks });
 
 interface OpenOptions {
   now?: string;

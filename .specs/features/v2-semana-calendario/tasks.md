@@ -678,12 +678,14 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Os 5 testes da v1 passam (ajustados) + novos
-- [ ] **Suíte E2E completa verde:** `npm run test:e2e`, com contagem ≥ 60 + todos os novos da fase 4
-- [ ] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npm run test:e2e`
+- [x] Os 5 testes da v1 passam (ajustados) + novos
+- [x] **Suíte E2E completa verde:** `npm run test:e2e`, com contagem ≥ 60 + todos os novos da fase 4
+- [x] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npm run test:e2e`
 
 **Tests**: e2e
 **Gate**: build
+**Status**: ✅ Complete
+**Nota**: o E2E local rodou com `PW_CHANNEL=chrome` porque o Chromium do Playwright não pôde ser baixado (rede com interceptação TLS); suíte completa 114 de 114.
 
 ---
 

@@ -628,12 +628,13 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Os 14 testes da v1 passam (ajustes citando a AC) + um teste por AC listada
-- [ ] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/tasks.spec.ts`
-- [ ] Test count: ≥ 14 + novos
+- [x] Os 14 testes da v1 passam (ajustes citando a AC) + um teste por AC listada
+- [x] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/tasks.spec.ts`
+- [x] Test count: ≥ 14 + novos
 
 **Tests**: e2e
 **Gate**: full
+**Status**: ✅ Complete
 
 ---
 

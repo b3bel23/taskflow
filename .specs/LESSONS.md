@@ -14,7 +14,17 @@ _none_
 
 Seen once or not yet corroborated. Tracked, not trusted.
 
-_none_
+### L-001 - When several actions share a pure rule, test the rule's effect through every action that calls it, not only the pure function
+- signal: `surviving_mutant` · recurrence: 1 feature(s) · scope: `src/state` · harmful: 0
+- features: v2-semana-calendario
+- evidence: M10 src/state/useTaskActions.ts:136 (src/state)
+- last seen: 2026-12-15T16:33:42Z
+
+### L-002 - For a criterion that names several entry points (modal or drag), cover each entry point with its own test asserting the persisted value
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `src/state` · harmful: 0
+- features: v2-semana-calendario
+- evidence: ATR-05 (modal path) validation.md G1 (src/state)
+- last seen: 2026-12-15T16:33:43Z
 
 ## Quarantined (failed when applied - ignore)
 

@@ -602,13 +602,14 @@ T16 → T22
 
 **Done when**:
 
-- [ ] Os 13 testes da v1 passam (ajustados só em datas/colunas, citando a AC que mudou a regra)
-- [ ] Novos testes de PAS-02, PAS-03 e ATR-05 passam
-- [ ] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/drag.spec.ts`
-- [ ] Test count: ≥ 13 + novos
+- [x] Os 13 testes da v1 passam (ajustados só em datas/colunas, citando a AC que mudou a regra)
+- [x] Novos testes de PAS-02, PAS-03 e ATR-05 passam
+- [x] Gate check passes: `npm run build && npx vitest run --maxWorkers=1 && npx playwright test e2e/drag.spec.ts`
+- [x] Test count: ≥ 13 + novos
 
 **Tests**: e2e
 **Gate**: full
+**Status**: ✅ Complete
 
 ---
 

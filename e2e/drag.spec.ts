@@ -1,8 +1,28 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { TODAY, addDays, card, column, dragHandle, envelope, makeTask, openApp, readTasks, titlesIn } from './helpers';
+import {
+  MONDAY,
+  MONDAY_NOW,
+  TODAY,
+  addDays,
+  card,
+  column,
+  dragHandle,
+  envelopeV3,
+  makeTask,
+  openApp,
+  readTasks,
+  titlesIn,
+} from './helpers';
 
-const TOMORROW = addDays(TODAY, 1);
-const IN_THREE_DAYS = addDays(TODAY, 3);
+// v2-semana-calendario: os 13 testes da v1 rodam com o relógio na SEGUNDA
+// 14/09/2026 (`MONDAY_NOW`). Na sexta (`NOW`) a semana seg-dom só tem sábado e
+// domingo à frente de hoje, e o dia passado não recebe cartão (PAS-02), então
+// os testes que precisam de vários destinos fixam a segunda. Só as datas e o
+// relógio mudaram; as asserções são as mesmas.
+const START = MONDAY;
+
+const TOMORROW = addDays(START, 1);
+const IN_THREE_DAYS = addDays(START, 3);
 
 // Arraste com mouse "de verdade": pointerdown na alça, vários pointermove
 // intermediários (o sensor de ponteiro do @dnd-kit precisa deles para ativar)
@@ -32,7 +52,7 @@ async function dragByKeyboard(
   fromIso: string,
   moves: { key: string; overIso: string }[],
 ): Promise<void> {
-  const live = page.locator('[aria-live]');
+  const live = page.locator('[aria-live="assertive"]');
   await handle.focus();
   await page.keyboard.press('Space');
   await expect(live).toContainText(`droppable area ${fromIso}`);
@@ -44,15 +64,15 @@ async function dragByKeyboard(
   await expect(live).toContainText('dropped');
 }
 
-const seededTask = makeTask({ id: 'a', title: 'Arrastável', time: '09:30', priority: 'high', state: 'in_progress' });
+const seededTask = makeTask({ id: 'a', title: 'Arrastável', date: START, time: '09:30', priority: 'high', state: 'in_progress' });
 
 test.describe('arrastar cartão para outro dia', () => {
   test('mouse: solta na coluna de outro dia e só a data muda (horário, prioridade e estado intactos); persiste após recarregar', async ({
     page,
   }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await dragByMouse(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, IN_THREE_DAYS));
+    await dragByMouse(page, dragHandle(column(page, START), 'Arrastável'), column(page, IN_THREE_DAYS));
 
     await expect(card(column(page, IN_THREE_DAYS), 'Arrastável')).toBeVisible();
     await expect(page.getByText('Arrastável')).toHaveCount(1);
@@ -66,47 +86,48 @@ test.describe('arrastar cartão para outro dia', () => {
 
   test('o cartão que chega entra já ordenado pelo horário (não vai simplesmente para o fim)', async ({ page }) => {
     await openApp(page, {
-      rawTasks: envelope([
+      now: MONDAY_NOW,
+      rawTasks: envelopeV3([
         seededTask,
         makeTask({ id: 'x', title: 'Já lá 08:00', date: TOMORROW, time: '08:00', order: 0 }),
         makeTask({ id: 'y', title: 'Já lá 18:00', date: TOMORROW, time: '18:00', order: 1 }),
       ]),
     });
 
-    await dragByMouse(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, TOMORROW));
+    await dragByMouse(page, dragHandle(column(page, START), 'Arrastável'), column(page, TOMORROW));
 
     await expect(titlesIn(column(page, TOMORROW))).toHaveText(['Já lá 08:00', 'Arrastável', 'Já lá 18:00']);
   });
 
   test('soltar na própria coluna não muda nada', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await dragByMouse(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, TODAY));
+    await dragByMouse(page, dragHandle(column(page, START), 'Arrastável'), column(page, START));
 
-    await expect(card(column(page, TODAY), 'Arrastável')).toBeVisible();
-    expect((await readTasks(page))?.[0]).toMatchObject({ date: TODAY });
+    await expect(card(column(page, START), 'Arrastável')).toBeVisible();
+    expect((await readTasks(page))?.[0]).toMatchObject({ date: START });
   });
 
   test('clicar na alça (sem arrastar) não abre o modal nem muda nada', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await dragHandle(column(page, TODAY), 'Arrastável').click();
+    await dragHandle(column(page, START), 'Arrastável').click();
 
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    expect((await readTasks(page))?.[0]).toMatchObject({ date: TODAY, state: 'in_progress' });
+    expect((await readTasks(page))?.[0]).toMatchObject({ date: START, state: 'in_progress' });
   });
 
   test('falha ao gravar no drop: o cartão volta ao dia original e nada é gravado', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
     await page.evaluate(() => {
       Storage.prototype.setItem = () => {
         throw new DOMException('quota exceeded', 'QuotaExceededError');
       };
     });
 
-    await dragByMouse(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, IN_THREE_DAYS));
+    await dragByMouse(page, dragHandle(column(page, START), 'Arrastável'), column(page, IN_THREE_DAYS));
 
-    await expect(card(column(page, TODAY), 'Arrastável')).toBeVisible();
+    await expect(card(column(page, START), 'Arrastável')).toBeVisible();
     await expect(column(page, IN_THREE_DAYS).getByText('Arrastável')).toHaveCount(0);
   });
 });
@@ -124,8 +145,8 @@ test.describe('arraste interrompido', () => {
     // usuário faria.
     await page.mouse.up();
     await expect(stuckDragging(page)).toHaveCount(0);
-    await expect(card(column(page, TODAY), 'Arrastável')).toBeVisible();
-    expect((await readTasks(page))?.[0]).toMatchObject({ date: TODAY });
+    await expect(card(column(page, START), 'Arrastável')).toBeVisible();
+    expect((await readTasks(page))?.[0]).toMatchObject({ date: START });
     // A interface segue utilizável: um clique normal abre o modal. Repete o
     // clique até funcionar porque, por projeto, o @dnd-kit engole cliques por
     // ~50 ms depois que um arraste termina ou é cancelado (evita o clique que
@@ -133,51 +154,51 @@ test.describe('arraste interrompido', () => {
     // janela; um teste rápido (e o runner do CI) clica. Descoberto no primeiro
     // run do CI: 3 destes testes falharam por isso, sem defeito no app.
     await expect(async () => {
-      await card(column(page, TODAY), 'Arrastável').getByText('Arrastável', { exact: true }).click();
+      await card(column(page, START), 'Arrastável').getByText('Arrastável', { exact: true }).click();
       await expect(page.getByRole('dialog')).toBeVisible({ timeout: 1_500 });
     }).toPass({ timeout: 15_000 });
   }
 
   test('durante o arraste o cartão fica em modo "levantado" (o teste sabe enxergar o estado)', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await pickUpAndMoveOver(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, TOMORROW));
+    await pickUpAndMoveOver(page, dragHandle(column(page, START), 'Arrastável'), column(page, TOMORROW));
 
     await expect(stuckDragging(page)).not.toHaveCount(0);
     await page.mouse.up();
   });
 
   test('Esc no meio do arraste cancela: o cartão volta e nada muda', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await pickUpAndMoveOver(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, TOMORROW));
+    await pickUpAndMoveOver(page, dragHandle(column(page, START), 'Arrastável'), column(page, TOMORROW));
     await page.keyboard.press('Escape');
 
     await expectBackToNormal(page);
   });
 
   test('pointercancel (o sistema tomou o ponteiro) cancela o arraste', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await pickUpAndMoveOver(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, TOMORROW));
+    await pickUpAndMoveOver(page, dragHandle(column(page, START), 'Arrastável'), column(page, TOMORROW));
     await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true })));
 
     await expectBackToNormal(page);
   });
 
   test('a aba ficar oculta (visibilitychange) no meio do arraste cancela', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await pickUpAndMoveOver(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, TOMORROW));
+    await pickUpAndMoveOver(page, dragHandle(column(page, START), 'Arrastável'), column(page, TOMORROW));
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
 
     await expectBackToNormal(page);
   });
 
   test('redimensionar a janela no meio do arraste cancela', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await pickUpAndMoveOver(page, dragHandle(column(page, TODAY), 'Arrastável'), column(page, TOMORROW));
+    await pickUpAndMoveOver(page, dragHandle(column(page, START), 'Arrastável'), column(page, TOMORROW));
     await page.setViewportSize({ width: 1200, height: 800 });
 
     await expectBackToNormal(page);
@@ -190,9 +211,9 @@ test.describe('arraste pelo teclado', () => {
   test('Espaço + seta para a direita + Espaço move o cartão para o dia seguinte; o foco volta para a alça', async ({
     page,
   }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await dragByKeyboard(page, dragHandle(column(page, TODAY), 'Arrastável'), TODAY, [
+    await dragByKeyboard(page, dragHandle(column(page, START), 'Arrastável'), START, [
       { key: 'ArrowRight', overIso: TOMORROW },
     ]);
 
@@ -204,15 +225,15 @@ test.describe('arraste pelo teclado', () => {
   });
 
   test('Esc cancela o arraste por teclado e o cartão fica onde estava', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await dragHandle(column(page, TODAY), 'Arrastável').focus();
+    await dragHandle(column(page, START), 'Arrastável').focus();
     await page.keyboard.press('Space');
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Escape');
 
-    await expect(card(column(page, TODAY), 'Arrastável')).toBeVisible();
-    expect((await readTasks(page))?.[0]).toMatchObject({ date: TODAY });
+    await expect(card(column(page, START), 'Arrastável')).toBeVisible();
+    expect((await readTasks(page))?.[0]).toMatchObject({ date: START });
   });
 });
 
@@ -222,13 +243,87 @@ test.describe('arraste pelo teclado no celular (dias empilhados)', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('Espaço + seta para baixo + Espaço leva o cartão ao dia seguinte', async ({ page }) => {
-    await openApp(page, { rawTasks: envelope([seededTask]) });
+    await openApp(page, { now: MONDAY_NOW, rawTasks: envelopeV3([seededTask]) });
 
-    await dragByKeyboard(page, dragHandle(column(page, TODAY), 'Arrastável'), TODAY, [
+    await dragByKeyboard(page, dragHandle(column(page, START), 'Arrastável'), START, [
       { key: 'ArrowDown', overIso: TOMORROW },
     ]);
 
     await expect(card(column(page, TOMORROW), 'Arrastável')).toBeVisible();
     expect((await readTasks(page))?.[0]).toMatchObject({ date: TOMORROW });
+  });
+});
+
+// v2-semana-calendario: dias passados não recebem cartão (PAS-02, PAS-03) e
+// arrastar uma tarefa atrasada para outro dia encerra o atraso (ATR-05). Aqui o
+// relógio é a sexta 18/09 (`NOW`), então 14 a 17/09 são dias passados.
+test.describe('arraste com dias passados e tarefas atrasadas', () => {
+  const PAST_DAY = '2026-09-16';
+  const SATURDAY = '2026-09-19';
+  const todayTask = makeTask({ id: 't', title: 'De hoje' });
+
+  test('PAS-02: soltar com o mouse num dia passado não muda nada e o cartão volta ao dia de origem', async ({
+    page,
+  }) => {
+    await openApp(page, { rawTasks: envelopeV3([todayTask]) });
+
+    await dragByMouse(page, dragHandle(column(page, TODAY), 'De hoje'), column(page, PAST_DAY));
+
+    await expect(card(column(page, TODAY), 'De hoje')).toBeVisible();
+    await expect(column(page, PAST_DAY).getByText('De hoje')).toHaveCount(0);
+    expect(await readTasks(page)).toMatchObject([{ id: 't', date: TODAY }]);
+    await expect(page.locator('[class*="dragging"]')).toHaveCount(0);
+  });
+
+  test('PAS-02, PAS-03: no teclado as setas pulam os dias passados e o cartão nunca vai parar num deles', async ({
+    page,
+  }) => {
+    await openApp(page, { rawTasks: envelopeV3([todayTask]) });
+    const live = page.locator('[aria-live="assertive"]');
+
+    // De hoje (sexta), à esquerda só há dias passados: as setas não saem de hoje.
+    await dragHandle(column(page, TODAY), 'De hoje').focus();
+    await page.keyboard.press('Space');
+    await expect(live).toContainText(`droppable area ${TODAY}`);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space');
+    await expect(live).toContainText('dropped');
+
+    await expect(card(column(page, TODAY), 'De hoje')).toBeVisible();
+    expect(await readTasks(page)).toMatchObject([{ id: 't', date: TODAY }]);
+  });
+
+  test('PAS-03: a seta para a esquerda a partir de um dia futuro para em hoje, sem entrar nos dias passados', async ({
+    page,
+  }) => {
+    await openApp(page, { rawTasks: envelopeV3([makeTask({ id: 's', title: 'De sábado', date: SATURDAY })]) });
+    const live = page.locator('[aria-live="assertive"]');
+
+    await dragHandle(column(page, SATURDAY), 'De sábado').focus();
+    await page.keyboard.press('Space');
+    await expect(live).toContainText(`droppable area ${SATURDAY}`);
+    await page.keyboard.press('ArrowLeft');
+    await expect(live).toContainText(`droppable area ${TODAY}`);
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Space');
+    await expect(live).toContainText('dropped');
+
+    await expect(card(column(page, TODAY), 'De sábado')).toBeVisible();
+    expect(await readTasks(page)).toMatchObject([{ id: 's', date: TODAY }]);
+  });
+
+  test('ATR-05: arrastar uma tarefa atrasada para outro dia remove a marca "Atrasada desde"', async ({ page }) => {
+    await openApp(page, { rawTasks: envelopeV3([makeTask({ id: 'o', title: 'Esqueci', date: '2026-09-15' })]) });
+    await expect(column(page, TODAY).getByText('Atrasada desde 15/09', { exact: true })).toBeVisible();
+    expect(await readTasks(page)).toMatchObject([{ id: 'o', date: TODAY, overdueSince: '2026-09-15' }]);
+
+    await dragByMouse(page, dragHandle(column(page, TODAY), 'Esqueci'), column(page, SATURDAY));
+
+    await expect(card(column(page, SATURDAY), 'Esqueci')).toBeVisible();
+    await expect(page.getByText('Atrasada desde')).toHaveCount(0);
+    expect(await readTasks(page)).toMatchObject([{ id: 'o', date: SATURDAY, overdueSince: null }]);
   });
 });

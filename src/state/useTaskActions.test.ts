@@ -989,6 +989,25 @@ describe('marca de atraso nas ações (v2-semana-calendario)', () => {
     expect(savedById('atrasada')).toMatchObject({ state: 'done', date: '2026-12-14', overdueSince: null });
   });
 
+  it('ATR-05: mudar a data da tarefa atrasada pelo modal (updateTask) remove a marca no estado e no storage, na mesma gravação', () => {
+    const { result } = renderSeeded();
+    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+    let actionResult: TaskActionResult | undefined;
+    act(() => {
+      actionResult = result.current.updateTask({ ...marked, date: '2026-12-16' });
+    });
+
+    expect(actionResult?.ok).toBe(true);
+    expect(setItemSpy).toHaveBeenCalledTimes(1);
+    expect(stateById(result.current.state.tasks, 'atrasada')).toMatchObject({
+      state: 'pending',
+      date: '2026-12-16',
+      overdueSince: null,
+    });
+    expect(savedById('atrasada')).toMatchObject({ state: 'pending', date: '2026-12-16', overdueSince: null });
+  });
+
   it.each([
     ['título', { title: 'Pagar conta de luz' }],
     ['horário', { time: '18:30' }],

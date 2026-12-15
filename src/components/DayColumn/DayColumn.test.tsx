@@ -3,9 +3,17 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { DayColumn } from './DayColumn';
 import styles from './DayColumn.module.css';
 import { formatDayHeading } from '../../constants/week';
+import * as dndCore from '@dnd-kit/core';
 import { TaskProvider } from '../../state/TaskContext';
 import { TASKS_STORAGE_KEY } from '../../storage/tasksStorage';
 import type { Task } from '../../types';
+
+// Passa a chamada ao `useDroppable` real, mas deixa o `disabled` repassado
+// observável (PAS-02).
+vi.mock('@dnd-kit/core', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@dnd-kit/core')>();
+  return { ...actual, useDroppable: vi.fn(actual.useDroppable) };
+});
 
 // v2-semana-calendario T3: `Task.date` pode ser `null`, mas estas fixtures
 // sempre têm data (a coluna e o modal recebem uma data concreta).
@@ -283,6 +291,118 @@ describe('DayColumn', () => {
       expect(within(column as HTMLElement).getByText('Tarefa')).toBeTruthy();
       // Nenhuma zona de Prioridade sobrevive nesta revisão.
       expect(container.querySelector('[data-priority-zone]')).toBeNull();
+    });
+  });
+
+  // v2-semana-calendario T13 (PAS-01, PAS-02, PAS-04): dia anterior a hoje só
+  // para consulta.
+  describe('Dia passado só para consulta (v2-semana-calendario)', () => {
+    const PAST = '2026-09-10';
+
+    function renderPast(task: DatedTask) {
+      window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 3, tasks: [task] }));
+      return render(
+        <TaskProvider>
+          <DayColumn date={task.date} isToday={false} isPast today="2026-09-14" tasks={[task]} />
+        </TaskProvider>,
+      );
+    }
+
+    function saved() {
+      return JSON.parse(window.localStorage.getItem(TASKS_STORAGE_KEY) ?? '{}').tasks;
+    }
+
+    afterEach(() => {
+      vi.mocked(dndCore.useDroppable).mockClear();
+    });
+
+    it('PAS-01: coluna passada não tem "+ Adicionar tarefa"', () => {
+      render(
+        <TaskProvider>
+          <DayColumn date={PAST} isToday={false} isPast tasks={[]} />
+        </TaskProvider>,
+      );
+
+      expect(screen.queryByRole('button', { name: '+ Adicionar tarefa' })).toBeNull();
+    });
+
+    it('PAS-01: hoje e dias futuros (isPast falso) têm "+ Adicionar tarefa"', () => {
+      render(
+        <TaskProvider>
+          <DayColumn date="2026-09-14" isToday isPast={false} tasks={[]} />
+        </TaskProvider>,
+      );
+
+      expect(screen.getByRole('button', { name: '+ Adicionar tarefa' })).toBeTruthy();
+    });
+
+    it('PAS-02: o droppable da coluna passada é registrado como desabilitado, o dos demais não', () => {
+      const { unmount } = render(
+        <TaskProvider>
+          <DayColumn date={PAST} isToday={false} isPast tasks={[]} />
+        </TaskProvider>,
+      );
+      const passedArgs = vi.mocked(dndCore.useDroppable).mock.calls.map(([args]) => args);
+      expect(passedArgs.every((args) => args.id === PAST && args.disabled === true)).toBe(true);
+      unmount();
+
+      vi.mocked(dndCore.useDroppable).mockClear();
+      render(
+        <TaskProvider>
+          <DayColumn date="2026-09-14" isToday isPast={false} tasks={[]} />
+        </TaskProvider>,
+      );
+      const futureArgs = vi.mocked(dndCore.useDroppable).mock.calls.map(([args]) => args);
+      expect(futureArgs.every((args) => args.id === '2026-09-14' && !args.disabled)).toBe(true);
+    });
+
+    it('PAS-04: tarefa concluída no passado ainda muda o estado pelo Indicador', () => {
+      renderPast(makeTask({ date: PAST, state: 'done', priority: 'high' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Concluída' }));
+
+      expect(saved()[0].state).toBe('pending');
+    });
+
+    it('PAS-04: tarefa no passado ainda muda a prioridade pela Tag', () => {
+      renderPast(makeTask({ date: PAST, state: 'done', priority: 'high' }));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Alta' }));
+
+      expect(saved()[0].priority).toBeNull();
+    });
+
+    it('PAS-04: tarefa no passado ainda pode ser editada pelo Modal', () => {
+      renderPast(makeTask({ date: PAST, state: 'done', title: 'Antiga' }));
+
+      fireEvent.click(screen.getByText('Antiga'));
+      fireEvent.change(screen.getByLabelText('Nome'), { target: { value: 'Renomeada' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Salvar' }));
+
+      expect(saved()[0].title).toBe('Renomeada');
+      expect(saved()[0].date).toBe(PAST);
+    });
+
+    it('PAS-04: tarefa no passado ainda pode ser excluída', () => {
+      renderPast(makeTask({ date: PAST, state: 'done', title: 'Antiga' }));
+
+      fireEvent.click(screen.getByText('Antiga'));
+      fireEvent.click(screen.getByRole('button', { name: 'Excluir tarefa' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
+
+      expect(saved()).toEqual([]);
+    });
+
+    it('repassa today ao Card: marca com o ano quando difere do de hoje (ATR-03)', () => {
+      const task = makeTask({ date: '2026-01-14', overdueSince: '2025-12-28' });
+      window.localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify({ schemaVersion: 3, tasks: [task] }));
+      render(
+        <TaskProvider>
+          <DayColumn date="2026-01-14" isToday today="2026-01-14" tasks={[task]} />
+        </TaskProvider>,
+      );
+
+      expect(screen.getByText('Atrasada desde 28/12/2025')).toBeTruthy();
     });
   });
 });

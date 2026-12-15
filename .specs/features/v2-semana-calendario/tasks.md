@@ -441,14 +441,15 @@ T16 → T22
 
 **Done when**:
 
-- [ ] `isPast` → sem botão "+ Adicionar tarefa" (PAS-01); hoje e futuro → botão presente
-- [ ] `isPast` → droppable registrado como desabilitado (PAS-02, asserção sobre o `disabled` repassado)
-- [ ] Coluna passada com tarefa concluída: indicador, tag, edição e exclusão continuam funcionando (PAS-04)
-- [ ] Gate check passes: `npx vitest run --maxWorkers=1`
-- [ ] Test count: anterior + novos
+- [x] `isPast` → sem botão "+ Adicionar tarefa" (PAS-01); hoje e futuro → botão presente
+- [x] `isPast` → droppable registrado como desabilitado (PAS-02, asserção sobre o `disabled` repassado)
+- [x] Coluna passada com tarefa concluída: indicador, tag, edição e exclusão continuam funcionando (PAS-04)
+- [x] Gate check passes: `npx vitest run --maxWorkers=1`
+- [x] Test count: anterior + novos
 
 **Tests**: unit
 **Gate**: quick
+**Status**: ✅ Complete
 
 ---
 

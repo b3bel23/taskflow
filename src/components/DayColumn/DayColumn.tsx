@@ -13,6 +13,11 @@ export interface DayColumnProps {
   date: string;
   isToday: boolean;
   tasks: Task[];
+  // v2-semana-calendario (A11): dia anterior a hoje só serve para consulta —
+  // sem "+ Adicionar tarefa" (PAS-01) e sem aceitar soltar cards (PAS-02).
+  isPast?: boolean;
+  // "Hoje" de quem renderiza a coluna, repassado ao Card (ATR-03).
+  today?: string;
 }
 
 interface DraggableTaskItemProps {
@@ -20,6 +25,7 @@ interface DraggableTaskItemProps {
   onOpenEdit: (event: MouseEvent<HTMLButtonElement>) => void;
   onCycleState: () => void;
   onCyclePriority: () => void;
+  today?: string;
 }
 
 // Um Card arrastável (`useDraggable`, `@dnd-kit/core`) por tarefa. Story 4.2
@@ -33,7 +39,7 @@ interface DraggableTaskItemProps {
 // Indicadores. `registerDragHandle` alimenta o registro module-scope que
 // `WeekView` usa para restaurar o foco na alça remontada depois de mover
 // para outro dia.
-function DraggableTaskItem({ task, onOpenEdit, onCycleState, onCyclePriority }: DraggableTaskItemProps) {
+function DraggableTaskItem({ task, onOpenEdit, onCycleState, onCyclePriority, today }: DraggableTaskItemProps) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, isDragging } = useDraggable({
     id: task.id,
   });
@@ -54,6 +60,7 @@ function DraggableTaskItem({ task, onOpenEdit, onCycleState, onCyclePriority }: 
     <li ref={setNodeRef} style={style}>
       <TaskCard
         task={task}
+        today={today}
         onClick={onOpenEdit}
         onCycleState={onCycleState}
         onCyclePriority={onCyclePriority}
@@ -79,8 +86,12 @@ function DraggableTaskItem({ task, onOpenEdit, onCycleState, onCyclePriority }: 
 // tarefa (`useTaskActions.moveTaskToDate`), nunca a Prioridade nem a posição
 // dentro do dia — Prioridade agora só muda por clique na própria
 // `PriorityTag` do Card (Story 7.2, `cyclePriority`).
-export function DayColumn({ date, isToday, tasks }: DayColumnProps) {
-  const { setNodeRef, isOver } = useDroppable({ id: date, data: { date } });
+//
+// v2-semana-calendario (PAS-02, PAS-03): dia passado é um destino
+// desabilitado — a lib o tira da colisão e da navegação por teclado, então
+// soltar nele nunca muda a Data.
+export function DayColumn({ date, isToday, tasks, isPast = false, today }: DayColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({ id: date, data: { date }, disabled: isPast });
   const columnClassName = [styles.column, isToday && styles.today, isOver && styles.dropActive]
     .filter(Boolean)
     .join(' ');
@@ -151,17 +162,20 @@ export function DayColumn({ date, isToday, tasks }: DayColumnProps) {
             onOpenEdit={handleOpenEdit(task)}
             onCycleState={() => cycleState(task.id)}
             onCyclePriority={() => cyclePriority(task.id)}
+            today={today}
           />
         ))}
       </ul>
-      <button
-        type="button"
-        ref={addButtonRef}
-        className={styles.addTaskButton}
-        onClick={() => setIsAddModalOpen(true)}
-      >
-        + Adicionar tarefa
-      </button>
+      {!isPast && (
+        <button
+          type="button"
+          ref={addButtonRef}
+          className={styles.addTaskButton}
+          onClick={() => setIsAddModalOpen(true)}
+        >
+          + Adicionar tarefa
+        </button>
+      )}
       {isAddModalOpen && <TaskModal date={date} onClose={closeAddModal} />}
       {editingTask && <TaskModal key={editingTask.id} date={date} task={editingTask} onClose={closeEditModal} />}
     </section>

@@ -96,35 +96,50 @@ test.describe('layout responsivo', () => {
 });
 
 // NAV-05: os controles de navegação e o contador cabem e funcionam num celular
-// estreito (360 px), sem rolagem horizontal.
+// estreito (360 px), sem rolagem horizontal. O app usa a fonte do sistema: no
+// Windows cai na Segoe UI, mas no Linux do CI cai numa fonte bem mais larga
+// (DejaVu Sans), que empurrava o botão de tema para fora da tela. A segunda
+// rodada força uma fonte larga (DejaVu Sans no Linux, Verdana no Windows) para
+// o problema aparecer em qualquer máquina.
+const HEADER_FONTS = [
+  { label: 'fonte do sistema', fontFamily: null },
+  { label: 'fonte larga forçada', fontFamily: '"DejaVu Sans", Verdana, sans-serif' },
+] as const;
+
 test.describe('cabeçalho com navegação e contador (celular de 360px)', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  test('rótulo da semana, ‹, ›, "Voltar para hoje" e o contador ficam visíveis e dentro da tela, e a navegação funciona', async ({
-    page,
-  }) => {
-    await openApp(page, { rawTasks: envelopeV3([makeTask({ id: 'a', title: 'Uma', state: 'done' }), makeTask({ id: 'b', title: 'Duas' })]) });
+  for (const { label, fontFamily } of HEADER_FONTS) {
+    test(`rótulo da semana, ‹, ›, "Voltar para hoje", o contador e o botão de tema ficam visíveis e dentro da tela, e a navegação funciona (${label})`, async ({
+      page,
+    }) => {
+      await openApp(page, { rawTasks: envelopeV3([makeTask({ id: 'a', title: 'Uma', state: 'done' }), makeTask({ id: 'b', title: 'Duas' })]) });
+      if (fontFamily) {
+        await page.addStyleTag({ content: `* { font-family: ${fontFamily} !important; }` });
+      }
 
-    const viewport = page.viewportSize()!;
-    const controls = [
-      page.getByRole('button', { name: 'Semana anterior' }),
-      page.getByRole('button', { name: 'Próxima semana' }),
-      page.getByRole('button', { name: 'Voltar para hoje' }),
-      page.getByText('14 – 20 set', { exact: true }),
-      page.getByText('Semana 1/2', { exact: true }),
-    ];
-    for (const control of controls) {
-      await expect(control).toBeVisible();
-      const box = (await control.boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
-    }
-    expect(await hasHorizontalOverflow(page)).toBe(false);
+      const viewport = page.viewportSize()!;
+      const controls = [
+        page.getByRole('button', { name: 'Semana anterior' }),
+        page.getByRole('button', { name: 'Próxima semana' }),
+        page.getByRole('button', { name: 'Voltar para hoje' }),
+        page.getByText('14 – 20 set', { exact: true }),
+        page.getByText('Semana 1/2', { exact: true }),
+        page.getByRole('button', { name: 'Mudar para tema escuro' }),
+      ];
+      for (const control of controls) {
+        await expect(control).toBeVisible();
+        const box = (await control.boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(viewport.width);
+      }
+      expect(await hasHorizontalOverflow(page)).toBe(false);
 
-    await page.getByRole('button', { name: 'Próxima semana' }).click();
-    await expect(page.getByText('21 – 27 set', { exact: true })).toBeVisible();
-    await expect(page.getByText('Semana 0/0', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Voltar para hoje' }).click();
-    await expect(page.getByText('14 – 20 set', { exact: true })).toBeVisible();
-  });
+      await page.getByRole('button', { name: 'Próxima semana' }).click();
+      await expect(page.getByText('21 – 27 set', { exact: true })).toBeVisible();
+      await expect(page.getByText('Semana 0/0', { exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Voltar para hoje' }).click();
+      await expect(page.getByText('14 – 20 set', { exact: true })).toBeVisible();
+    });
+  }
 });

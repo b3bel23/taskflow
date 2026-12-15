@@ -131,6 +131,7 @@ nenhum está aprovado. Em 2026-12-14 ficaram para depois do redesign v2.
 | B9 | ESLint/Prettier e script `lint` | Ferramental | Não |
 | B10 | `parseISODateLocal`/`formatDayHeading` sem guard para entrada malformada | Robustez | Não |
 | B11 | e4-14 (**aberto**): validação em aparelho físico (limiar toque/arraste sem `activationConstraint`, zoom do iOS, leitor de tela) | Verificação manual | Requer aparelho |
+| B12 | Dado de tarefas ilegível se perde de vez na primeira gravação: a carga não grava nada (teste `src/App.test.tsx`, commit `d0bd3cc`), mas a primeira ação que salva substitui o original. Proposta: guardar uma cópia do valor bruto numa chave separada (ex. `taskflow:tasks:ilegivel`) antes dessa gravação, só dentro de `src/storage/` (AD-008). Registrado por Isabel em 2026-12-15 | Robustez / dados | Não |
 
 Também vale considerar: o job E2E do CI e a tag/release v1.0.0 constam como
 "não verificados/não criados" em `docs/RELEASE-NOTES-v1.0.0.md`. O último

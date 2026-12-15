@@ -88,3 +88,8 @@ Pontos em aberto para a spec da F2:
 - **Segunda × terça:** os fundos #C7D2FE e #DDD6FE quase não se distinguem (contraste de 1,1:1 entre eles), e os dois dias ficam lado a lado na grade. A cor não é o único sinal, porque o nome do dia aparece na etiqueta, mas vale revisar na F2.
 - **Carregamento das fontes:** o padrão proposto é empacotar as fontes no build, sem chamar `fonts.googleapis.com` em tempo de execução, para manter o app offline e sem requisição a terceiros (AD-001).
 - **Prioridade na grade:** a bolinha de prioridade só usa cor (limitação já aceita na v1). É preciso decidir se ela ganha um rótulo acessível.
+- **"Voltar para hoje" desativado** (homologação da F1, Isabel, 2026-12-15): o estado desativado quase não se diferencia do ativo. A F2 deve dar a ele uma aparência claramente distinta, sem depender só de cor.
+
+Observação para a spec da F4 (homologação da F1, Isabel, 2026-12-15):
+
+- **Seletor "Dia" do modal:** hoje oferece só hoje..hoje+6 e a data atual da tarefa (T14 da F1). O seletor com calendário da F4 deve permitir qualquer data.

@@ -15,8 +15,20 @@
 }
 
 @media (max-width: 699px) {
+  /* Celular: título e Alternador de Tema na primeira linha; navegação de
+     semana e contador ocupam a segunda linha inteira. Numa linha só, uma
+     fonte mais larga (ex. a fonte padrão do Linux) empurrava o Alternador
+     para fora da tela a 360 px (NAV-05, sem rolagem horizontal). A ordem no
+     DOM não muda; só a posição visual da faixa da semana. */
   .header {
+    flex-wrap: wrap;
+    row-gap: var(--spacing-2);
     padding: var(--spacing-3);
+  }
+
+  .week {
+    order: 1;
+    flex-basis: 100%;
   }
 }
 

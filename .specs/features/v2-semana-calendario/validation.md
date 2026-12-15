@@ -1,51 +1,83 @@
 # v2-semana-calendario Validation
 
-## Validation: v2-semana-calendario - FAIL ❌
+## Validation: v2-semana-calendario - PASS ✅
 
-49 de 50 requisitos aprovados, 1 GAP (ATR-05 pelo modal, mutante M10 sobrevivente). Gates verdes (unit 29/543, build, E2E 114/114). Uma correção de teste fecha o gap.
+Ciclo 2 (re-verificação após as correções do ciclo 1). **50 de 50 requisitos PASS, 0 FAIL, 0 GAP**. O G1 foi fechado: o M10, refeito na forma mais estreita, agora é morto, assim como os 3 mutantes novos (4/4). Os gates estão verdes: unit 29/545, build e E2E 114/114. O G3 ficou como desvio de design da AD-013, **não bloqueante**, porque nenhum critério EARS é violado.
 
 **Date**: 2026-12-15
 **Spec**: `.specs/features/v2-semana-calendario/spec.md` (50 requisitos, A1–A14)
-**Diff range**: `572d783..HEAD` (HEAD = `d5a93a9`, 26 commits, inclui `9a0f58e` docs e `d0bd3cc` teste extra de dado ilegível)
-**Verifier**: sub-agente independente (autor ≠ verificador). Nada foi aceito por relato do implementador: toda linha abaixo tem `arquivo:linha` conferido nesta sessão, e as suítes foram rodadas por mim.
+**Diff range**:
+- Feature inteira: `572d783..HEAD` (HEAD = `338d796`, 29 commits).
+- Delta deste ciclo: `3ad9ffc..338d796`, com `c9fd696` (G1) e `338d796` (G2). São 2 arquivos, só de teste: `src/state/useTaskActions.test.ts` +19 e `src/App.test.tsx` +24. **Nenhum código de produção mudou** desde o ciclo 1.
+
+**Verifier**: sub-agente independente do ciclo 2 (autor ≠ verificador). Não aceitei nenhum relato do implementador nem do ciclo 1 sem conferir: reli os testes novos contra a spec, rodei o sensor e as três suítes nesta sessão e reconferi as citações que mudaram de linha.
 
 ---
 
-## Gate Check (rodado pelo Verifier)
+## Histórico
+
+| Ciclo | Data | HEAD | Veredito | Resumo |
+| ----- | ---- | ---- | -------- | ------ |
+| 1 | 2026-12-15 | `d5a93a9` (relatório em `3ad9ffc`) | FAIL ❌ | 49 PASS, 1 GAP. **G1** (Major): ATR-05 pelo modal sem teste, e o mutante M10 (`updateTask` mantém a marca ao mudar a data) sobreviveu. **G2** (Minor): CONT-03 "movida para dentro" sem caso próprio. **G3** (Minor): AD-013 parcial (`TaskModal.tsx:82`, `TaskCard.tsx:60`). Sensor: 22/23 killed |
+| 2 | 2026-12-15 | `338d796` | **PASS ✅** | O G1 foi fechado por `c9fd696` e o G2 por `338d796`. O G3 não foi corrigido e foi reclassificado como não bloqueante (ver a seção G3). Sensor do ciclo: 4/4 killed |
+
+---
+
+## Gate Check (rodado pelo Verifier no ciclo 2, árvore real em `338d796`)
 
 | Gate | Comando | Resultado |
 | ---- | ------- | --------- |
-| Unit | `npx vitest run --maxWorkers=1` | **29 arquivos / 543 testes, 543 passed, 0 failed, 0 skipped** (contagem de arquivos = referência 29; rodada única válida, 223 s) |
+| Unit | `npx vitest run --maxWorkers=1` | **29 arquivos / 545 testes, 545 passed, 0 failed, 0 skipped**. A contagem de arquivos bate com a referência (29), e a rodada única é válida (225 s) |
 | Build | `npm run build` (`tsc -b && vite build`) | exit 0 |
-| E2E | `PW_CHANNEL=chrome npm run test:e2e` | **114 passed / 114**, 0 flaky, 0 skipped (6,7 min) |
+| E2E | `PW_CHANNEL=chrome npm run test:e2e` | **114 passed / 114**, 0 flaky, 0 skipped (4,3 min) |
 
-- Test count antes da feature (baseline do `tasks.md`): 25 arquivos / 400 testes unitários; 60 E2E.
-- Depois: 29 / 543 unitários (+4 arquivos, +143 testes); 114 E2E (+54).
-- Nenhum teste removido sem substituição: os testes de "janela hoje+6" foram reescritos citando a AC que mudou a regra (ex. `WeekView.test.tsx:71`, `:93`; `e2e/week.spec.ts:439`).
+- Contagem de testes:
+  - Baseline antes da feature: 25 arquivos / 400 testes unitários e 60 E2E.
+  - Ciclo 1: 29 / 543.
+  - Ciclo 2: 29 / 545, ou seja, +2 testes (um de ATR-05 e um de CONT-03) e nenhum arquivo novo. O E2E continua em 114.
+- Nenhum teste foi removido nem enfraquecido no delta: `git diff --stat 3ad9ffc..HEAD` mostra só inserções.
 
 ---
 
-## Task Completion
+## Conferência dos testes novos contra a spec
 
-| Task | Status | Commit(s) | Notas |
-| ---- | ------ | --------- | ----- |
-| T1 | ✅ | `100428a`, `70b65e1` | follow-up de tipagem citando T1 |
-| T2 | ✅ | `42c0f63` | |
-| T3 | ✅ | `4b0c5a4` | |
-| T4 | ✅ | `0ee20c0`, `3ea6567`, `d0bd3cc` | 3 commits, todos citam T4 |
-| T5 | ✅ | `5928a59` | |
-| T6 | ✅ | `0a15370` | |
-| T7 | ✅ | `8dc96f4` | |
-| T8–T15 | ✅ | `6f81f63`, `8588710`, `720ed81`, `8d3e618`, `411789e`, `9d8746c`, `76eca15`, `dd274da` | |
-| T16–T22 | ✅ | `edeec9d`, `1d8c506`, `b588f13`, `ffd2f05`, `186ff6b`, `273a319`, `d5a93a9` | |
+### `c9fd696` — ATR-05 pelo modal (`src/state/useTaskActions.test.ts:992-1009`)
 
-Todos os 26 commits seguem Conventional Commits com `(v2-semana-calendario Tn)`, exceto `9a0f58e` (docs de homologação, fora de task). O `[x]` do `tasks.md` foi junto no commit de cada task.
+- **O que a spec exige (ATR-05)**: quando a pessoa muda a data de uma tarefa atrasada, pelo modal ou arrastando, o app SHALL remover a data de atraso **na mesma gravação**.
+- **Cenário do teste**:
+  - Usa a tarefa `marked` (data `2026-12-14`, `overdueSince: '2026-12-10'`).
+  - Chama `updateTask`, que é a ação que o `TaskModal` usa ao salvar, com a data `2026-12-16` e os demais campos iguais.
+- **O que o teste afirma**:
+  1. `ok: true`.
+  2. **Uma única** chamada a `setItem` (`:1002`), que é a "mesma gravação".
+  3. No estado: `date:'2026-12-16'` e `overdueSince:null`.
+  4. No storage persistido: os mesmos valores (`:1008`).
+- **Não espelha a implementação**: os valores esperados são literais escritos à mão, e o teste não chama `reassignDate` nem outro helper de produção para calcular o resultado esperado.
+- **Por que o cenário é discriminante**: o teste muda **só** a data, sem concluir a tarefa. Assim, a limpeza da marca não pode vir do ramo de ATR-04 (`withState`).
+- **Prova empírica**: M10n, N1 e N2 abaixo.
+- **Limite**: o teste exercita o hook, e não o `<select>` do modal. A ligação entre o modal e `updateTask` com a data escolhida já é coberta: o N1 (gravar o array sem a data nova) é morto também por `src/components/TaskModal/TaskModal.test.tsx` ("muda o Dia e confirma…"). Por isso não considero gap. O E2E de modal sugerido no ciclo 1 continua só como recomendação (G4, Minor).
+
+### `338d796` — CONT-03 "movida para dentro" (`src/App.test.tsx:249-271`)
+
+- **O que a spec exige (CONT-03)**: quando uma tarefa da semana visível é movida para dentro ou para fora da semana, o contador SHALL refletir a mudança na mesma renderização.
+- **Cenário do teste**:
+  - Tem Y em 17/09 e X em 21/09, com hoje = 17/09 e a semana atual de 14 a 20 set.
+  - A pessoa vai para a semana seguinte e, nela, muda X para 19/09 pelo modal.
+- **O que o teste afirma**:
+  1. Na própria renderização após Salvar, a semana visível cai para `'Semana 0/0'` (`:265`), que é a "movida para fora".
+  2. Ao voltar para a semana atual, ela mostra `'Semana 0/2'` (`:269`) e X aparece na coluna 19/09 (`:270`), que é a "movida para dentro".
+- **Nome acessível**: o texto e o `aria-label` são literais e conferem o CONT-02 junto.
+- **Nota de precisão**: a "entrada" é verificada depois de navegar, e não na mesma renderização em que a semana de destino está visível.
+  - Nesta feature não há caminho de UI para mover uma tarefa **para dentro da semana que está na tela**. O modal só abre tarefas da semana visível, e o arraste entre semanas é da F5.
+  - Os únicos caminhos assim são o rollover e a sincronização entre abas. O caso de outra aba está coberto com o contador em `src/App.test.tsx:201`, que afirma `'0 de 1 tarefas concluídas nesta semana'`.
+  - O contador é calculado em cada renderização (`src/App.tsx:14`, sem memo nem cache), e o N3 prova que um contador com cache é pego pelo teste novo.
+  - Conclusão: o teste cobre a forma alcançável do critério. Não considero gap.
 
 ---
 
 ## Spec-Anchored Acceptance Criteria
 
-Legenda: **U** = unitário, **E** = E2E. "Código" = onde o critério EARS é implementado.
+Legenda: **U** = unitário, **E** = E2E. "Código" = onde o critério EARS é implementado. As linhas abaixo foram herdadas do ciclo 1 e reconferidas onde o delta mexeu. Como o delta só inclui testes, as citações de código de produção continuam válidas. As citações de `useTaskActions.test.ts` depois da linha 989 andaram +19 e já estão corrigidas (ATR-01 `:1049`, ATR-06 `:1016`/`:1027`/`:1038`, ATR-09 `:1071`).
 
 ### P1: Semana seg–dom
 
@@ -82,15 +114,15 @@ Legenda: **U** = unitário, **E** = E2E. "Código" = onde o critério EARS é im
 
 | ID | Resultado definido pela spec | Evidência de teste | Código | Resultado |
 | -- | ---------------------------- | ------------------ | ------ | --------- |
-| ATR-01 | rollover grava a data de origem na mesma gravação em lote | U `src/state/applyRollover.test.ts:181` (`overdueSince:'2026-12-12'`); U `src/state/useTaskActions.test.ts:1030` (`setItem` 1×, estado e storage); E `e2e/persistence.spec.ts:174` | `src/state/applyRollover.ts:44-49` | ✅ PASS |
+| ATR-01 | rollover grava a data de origem na mesma gravação em lote | U `src/state/applyRollover.test.ts:181` (`overdueSince:'2026-12-12'`); U `src/state/useTaskActions.test.ts:1049` (`setItem` 1×, estado e storage); E `e2e/persistence.spec.ts:174` | `src/state/applyRollover.ts:44-49` | ✅ PASS |
 | ATR-02 | marca existente mantida (a mais antiga) | U `applyRollover.test.ts:189` (data 13/12, marca 10/12 → 10/12) | `applyRollover.ts:48` (`task.overdueSince ?? task.date`) | ✅ PASS |
 | ATR-03 | "Atrasada desde DD/MM" / "DD/MM/AAAA" se ano ≠ hoje | U `week.test.ts:400-411`; U `src/components/TaskCard/TaskCard.test.tsx:60`, `:77`, `:91`; U `src/components/DayColumn/DayColumn.test.tsx:396`; E `e2e/persistence.spec.ts:174`, `:192` (sobrevive ao reload) | `week.ts:171-178`, `src/components/TaskCard/TaskCard.tsx:69`, `:129` | ✅ PASS |
 | ATR-04 | concluir remove a marca na mesma gravação | U `useTaskActions.test.ts:965` (`setItem` 1×, `overdueSince:null`), `:981` (modal); E `e2e/persistence.spec.ts:202` | `src/state/useTaskActions.ts:70-72` | ✅ PASS |
-| ATR-05 | mudar a data (modal **ou** arraste) remove a marca na mesma gravação | U `src/state/selectors.test.ts:231`, `:239`, `:248` (`reassignDate`); E `e2e/drag.spec.ts:318` (arraste). **Caminho do modal (`updateTask` com data nova): nenhum teste afirma `overdueSince:null`** — ver sensor M10 | `src/state/selectors.ts:63-75`, `useTaskActions.ts:136` | ❌ GAP (G1) |
-| ATR-06 | título/horário/prioridade/"Em andamento" mantêm a marca | U `useTaskActions.test.ts:997` (4 casos), `:1008`, `:1019`; E `e2e/tasks.spec.ts:344` | `useTaskActions.ts:133-135`, `:213-215` | ✅ PASS |
+| ATR-05 | mudar a data (modal **ou** arraste) remove a marca na mesma gravação | **Modal**: U `src/state/useTaskActions.test.ts:992` (novo, `c9fd696`): `updateTask({ ...marked, date: '2026-12-16' })` com marca `'2026-12-10'` → `:1002` `setItemSpy` `toHaveBeenCalledTimes(1)`, estado `toMatchObject({ state:'pending', date:'2026-12-16', overdueSince:null })`, `:1008` storage idem. **Arraste**: E `e2e/drag.spec.ts:318` (`:327` `overdueSince:null` no storage, `:326` marca some da tela). Função pura: U `src/state/selectors.test.ts:231`, `:239`, `:248` | `src/state/useTaskActions.ts:136` (`updateTask` → `reassignDate`), `src/state/selectors.ts:69-70` | ✅ PASS (G1 fechado; M10 e N1/N2 mortos) |
+| ATR-06 | título/horário/prioridade/"Em andamento" mantêm a marca | U `useTaskActions.test.ts:1016` (4 casos), `:1027`, `:1038`; E `e2e/tasks.spec.ts:344` | `useTaskActions.ts:133-135`, `:213-215` | ✅ PASS |
 | ATR-07 | concluídas ficam na data, sem rollover | U `applyRollover.test.ts:197` (mesma referência); E `e2e/week.spec.ts:383`, `:439`, `:454` | `applyRollover.ts:35` | ✅ PASS |
 | ATR-08 | concluída passada que volta a não concluída → hoje, marca = data em que estava | U `applyRollover.test.ts:207`; E `e2e/tasks.spec.ts:377` (`overdueSince:'2026-09-16'`) | `applyRollover.ts:35`, `:48` + `WeekView.tsx:129-131` (rollover a cada mudança de tarefas) | ✅ PASS |
-| ATR-09 | falha de gravação do rollover: nada move, nada marca | U `useTaskActions.test.ts:1052` (8 ações, inclusive `applyRollover`: estado `toBe` o anterior, storage byte a byte); E `e2e/robustness.spec.ts:201` | `useTaskActions.ts:262-278` | ✅ PASS |
+| ATR-09 | falha de gravação do rollover: nada move, nada marca | U `useTaskActions.test.ts:1071` (8 ações, inclusive `applyRollover`: estado `toBe` o anterior, storage byte a byte); E `e2e/robustness.spec.ts:201` | `useTaskActions.ts:262-278` | ✅ PASS |
 | DADOS-01 | v2 → v3, todas as tarefas e campos, sem marca, regrava v3 | U `src/storage/tasksStorage.test.ts:520` (`readSaved()` `toEqual({schemaVersion:3,…overdueSince:null})`), `:530` (relido não regrava), `:251`; E `e2e/persistence.spec.ts:110` | `src/storage/tasksStorage.ts:137-148`, `:250-259` | ✅ PASS |
 | DADOS-02 | v1 → v3 sem perda, mesmas datas da migração v1 | U `tasksStorage.test.ts:541` (datas literais 21/09, 18/09, 20/09 com hoje = sex 18/09), `:168`; E `e2e/persistence.spec.ts:128` | `tasksStorage.ts:195-213`, `:238-248` | ✅ PASS |
 | DADOS-03 | schema ≠ 1/2/3 ou item ilegível → vazio + aviso, sem exceção | U `tasksStorage.test.ts:579` (0, 4, ausente; `not.toThrow`), `:592`; U `App.test.tsx:112` (aviso e nada sobrescrito); E `e2e/persistence.spec.ts:159` | `tasksStorage.ts:261-273` | ✅ PASS |
@@ -104,7 +136,7 @@ Legenda: **U** = unitário, **E** = E2E. "Código" = onde o critério EARS é im
 | -- | ---------------------------- | ------------------ | ------ | --------- |
 | CONT-01 | "Semana X/Y", Y = com data na semana, X = concluídas | U `selectors.test.ts:263` (`{done:2,total:4}` com fora/sem data); U `src/components/WeekCounter/WeekCounter.test.tsx:7`; U `App.test.tsx:187`; E `e2e/week.spec.ts:311` | `selectors.ts:98-101`, `src/components/WeekCounter/WeekCounter.tsx:9-14` | ✅ PASS |
 | CONT-02 | nome acessível "X de Y tarefas concluídas nesta semana" | U `WeekCounter.test.tsx:7`; E `e2e/week.spec.ts:311` | `WeekCounter.tsx:11` | ✅ PASS |
-| CONT-03 | criar/excluir/mover dentro-fora/mudar estado → reflete na mesma renderização | U `App.test.tsx:216` (criar, concluir, mover para fora, excluir); E `e2e/week.spec.ts:333`. "Mover para dentro" não tem caso próprio (simétrico, mesma função pura) | `App.tsx:14` (cálculo no render) | ✅ PASS (ver G2) |
+| CONT-03 | criar/excluir/mover dentro-fora/mudar estado → reflete na mesma renderização | U `src/App.test.tsx:216` (criar, concluir, mover para fora, excluir); U `src/App.test.tsx:249` (novo, `338d796`): X movida de 21/09 para 19/09 pelo modal → `:265` semana 21–27 `'Semana 0/0'` (saída), `:269` semana atual `'Semana 0/2'` e `:270` X na coluna 19/09 (entrada); E `e2e/week.spec.ts:333` | `src/App.tsx:14` (cálculo no render, sem cache) | ✅ PASS (G2 fechado, ver nota) |
 | CONT-04 | semana vazia → "Semana 0/0" | U `WeekCounter.test.tsx:14`; U `selectors.test.ts:277`; U `App.test.tsx:187`; E `e2e/week.spec.ts:365` | `selectors.ts:98-101` | ✅ PASS |
 
 ### P2: Dias passados
@@ -127,45 +159,34 @@ Legenda: **U** = unitário, **E** = E2E. "Código" = onde o critério EARS é im
 | EDGE-04 | duas abas em semanas diferentes mantêm cada uma a sua | U `App.test.tsx:201`; E `e2e/persistence.spec.ts:291` | `App.tsx:13` | ✅ PASS |
 | EDGE-05 | modal atravessando a meia-noite salva e rola com a marca = data salva | E `e2e/robustness.spec.ts:248` (`overdueSince:'2026-09-18'`, card em 19/09) | `WeekView.tsx:129-131` | ✅ PASS |
 
-**Status**: ❌ 49 PASS, 0 FAIL, 1 GAP (ATR-05: o caminho do modal não tem teste que discrimine). Nenhum spec-precision gap.
+**Status**: ✅ 50 PASS, 0 FAIL, 0 GAP. Nenhum spec-precision gap.
 
 ---
 
-## Discrimination Sensor
+## Discrimination Sensor (ciclo 2)
 
-Feito num `git worktree` temporário de HEAD. Cada mutante foi aplicado num arquivo do worktree, os testes unitários relevantes rodaram com `npx vitest run --maxWorkers=1 <arquivos>`, e o arquivo foi restaurado em seguida. Antes, a base sem mutação passou: **15 arquivos / 419 testes**. Profundidade: P0 expandida (integridade de dados: rollover, migração, validação), **23 mutantes**.
+- **Onde rodou**: num `git worktree` temporário de HEAD (`338d796`) em `%TEMP%\…\scratchpad\wt2`, com junction para o `node_modules` real (que não foi alterado).
+- **Como cada mutante rodou**:
+  1. Um script aplica o mutante num arquivo do worktree, guardando um backup.
+  2. Roda `npx vitest run --maxWorkers=1` sobre os testes relevantes: `src/state/useTaskActions.test.ts`, `src/App.test.tsx`, `src/state/selectors.test.ts`, `src/components/WeekView`, `src/components/TaskModal`, `src/components/DayColumn` e `src/components/WeekCounter`.
+  3. Restaura o arquivo a partir do backup e confere byte a byte que ele voltou ao original.
+- **Base sem mutação**: **11 arquivos / 252 testes verdes**.
+- **Profundidade**: alvo no delta do ciclo, que é ATR-05 pelo modal e CONT-03. Os 22 mutantes mortos no ciclo 1 não foram repetidos, porque o código de produção não mudou desde então.
 
-| # | Arquivo:linha | Falha injetada | Testes rodados | Resultado |
-| - | ------------- | -------------- | -------------- | --------- |
-| M1 | `src/constants/week.ts:136` | `getWeekStart` errado no domingo (domingo → segunda seguinte) | week, visibleWeek, useCalendarWeek, WeekView | ✅ Killed (10 falhas) |
-| M2 | `src/state/visibleWeek.ts:12` | `followVisibleWeek` sempre avança | visibleWeek, useCalendarWeek, WeekView | ✅ Killed (4) |
-| M3 | `src/state/applyRollover.ts:48` | rollover sobrescreve o `overdueSince` existente (`task.date`) | applyRollover, useTaskActions, WeekView | ✅ Killed (1) |
-| M4 | `src/state/selectors.ts:70` | `reassignDate` não limpa a marca | selectors, useTaskActions, App, WeekView, WeekView.drag | ✅ Killed |
-| M5 | `src/storage/tasksStorage.ts:146` | migração v2 não acrescenta `overdueSince` | tasksStorage, App | ✅ Killed (9) |
-| M6 | `src/storage/tasksStorage.ts:127` | validação v3 aceita `overdueSince ≥ date` (comparação removida) | tasksStorage, App | ✅ Killed (3) |
-| M6b | `src/storage/tasksStorage.ts:127` | `<` vira `<=` (aceita marca igual à data) | tasksStorage, App | ✅ Killed (1) |
-| M7 | `src/state/selectors.ts:99` | `countWeekProgress` conta tarefa sem data | selectors, App | ✅ Killed (2) |
-| M8 | `src/components/DayColumn/DayColumn.tsx:94` | coluna passada aceita drop (`disabled: false`) | DayColumn, WeekView, WeekView.drag | ✅ Killed (1) |
-| M9 | `src/components/TaskModal/TaskModal.tsx:35` | `optionsForDate` sem a data da tarefa | TaskModal, WeekView | ✅ Killed (3) |
-| M10 | `src/state/useTaskActions.ts:136` | `updateTask` (modal) devolve a marca antiga depois de mudar a data | useTaskActions, App, WeekView, TaskModal | ❌ **Survived** (154/154 verdes) → G1 |
-| M11 | `src/state/useTaskActions.ts:71` | concluir não limpa a marca | useTaskActions, App, DayColumn | ✅ Killed (2) |
-| M12 | `src/components/WeekView/WeekView.tsx:73` | sem a guarda `change.date < today` no drop | WeekView, WeekView.drag | ✅ Killed (1) |
-| M13 | `src/components/WeekView/WeekView.tsx:161` | `isPast` inclui hoje (`<=`) | WeekView, WeekView.drag, App | ✅ Killed (1) |
-| M14 | `src/state/useCalendarWeek.ts:71` | `goToday` na semana atual age e anuncia | useCalendarWeek, App | ✅ Killed (1) |
-| M15 | `src/state/useCalendarWeek.ts:49` | o timer não acompanha a virada de semana | useCalendarWeek, WeekView | ✅ Killed (3) |
-| M16 | `src/state/applyRollover.ts:35` | rollover move tarefas concluídas | applyRollover, useTaskActions, WeekView | ✅ Killed (7) |
-| M17 | `src/constants/week.ts:174` | ano na marca com a condição invertida | week, TaskCard, DayColumn | ✅ Killed (6) |
-| M18 | `src/components/TaskCard/TaskCard.tsx:85` | marca fora do nome acessível do card | TaskCard | ✅ Killed (1) |
-| M19 | `src/state/useCalendarWeek.ts:28` | anúncio sem trocar "–" por "a" | useCalendarWeek, WeekNavigation | ✅ Killed (2) |
-| M20 | `src/components/WeekCounter/WeekCounter.tsx:12` | X e Y trocados no texto | WeekCounter, App | ✅ Killed (3) |
-| M21 | `src/constants/week.ts:161` | rótulo sem ano na virada de ano | week | ✅ Killed (1) |
-| M22 | `src/storage/tasksStorage.ts:257` | migração v2 não regrava em v3 | tasksStorage | ✅ Killed (2) |
+| # | Arquivo:linha | Falha injetada | Testes que falharam | Resultado |
+| - | ------------- | -------------- | ------------------- | --------- |
+| M10n (M10 estreito) | `src/state/useTaskActions.ts:136` | Depois de `reassignDate`, a tarefa editada volta a ter o `overdueSince` original **só se não estiver concluída**. Mudar a data mantém a marca, concluir continua limpando (via `withState`), e o arraste (`moveTaskToDate`, `:242`) fica intacto | 1/252: `useTaskActions.test.ts:992` (ATR-05 modal). ATR-04 `:981` (`updateTask` com Concluída) e ATR-06 `:1016` **continuam verdes**, o que confirma que o mutante é estreito | ✅ **Killed** |
+| N1 | `src/state/useTaskActions.ts:138` | `updateTask` grava `withEdits` (data e marca antigas) e despacha `reassigned`, deixando storage e tela divergentes | 3/252: `useTaskActions.test.ts:992`; `TaskModal.test.tsx` "muda o Dia e confirma…" e "muda Título/Dia/Prioridade sem tocar Estado" | ✅ Killed |
+| N2 | `src/state/useTaskActions.ts:138` | Duas gravações: `saveTasks(withEdits)` e depois `saveTasks(reassigned)`. O storage final fica correto, mas não é "na mesma gravação" | 1/252: `useTaskActions.test.ts:992` (`:1002` `toHaveBeenCalledTimes(1)`). Só o teste novo pega | ✅ Killed |
+| N3 | `src/App.tsx:14` | O contador fica num `useRef` com cache por semana (`days[0]`) e só é recalculado ao navegar, o que quebra a "mesma renderização" | 3/252: `App.test.tsx:249` (CONT-03 entrada, novo), `:216` (CONT-03) e `:201` (NAV-10) | ✅ Killed |
 
-**Resultado**: 22/23 killed, 1 survived (M10) → ❌ FAIL.
-
-M10 também não seria pego pelo E2E: o único teste de ATR-05 no navegador é por arraste (`e2e/drag.spec.ts:318`), e o `CONT-03` (`e2e/week.spec.ts:333`) muda pelo modal a data de uma tarefa **sem** marca.
-
-Isolamento: o baseline do `git status --porcelain` da árvore real estava vazio antes do sensor. Depois de `rmdir` do junction, `git worktree remove --force` e `git worktree prune`, ele mostra só este `validation.md` (escrito pelo Verifier). O `node_modules` real continua intacto.
+- **Resultado**: 4/4 killed, o que dá **PASS ✅**. Somado ao ciclo 1, o placar fica em 26/27 mutantes únicos mortos. O único sobrevivente histórico, o M10, agora é morto.
+- **Isolamento**:
+  - Antes do sensor, o baseline do `git status --porcelain` da árvore real estava vazio.
+  - A limpeza foi `rmdir` do junction, depois `git worktree remove --force` e `git worktree prune`.
+  - Depois dela, o `git worktree list` mostra só a árvore real, o `git status --porcelain` está **vazio** e o `node_modules` real continua intacto (`.bin/vitest` presente).
+  - Só então escrevi este arquivo.
+- **Nota**: o M10n mata exatamente um teste, o novo. Antes do `c9fd696`, a suíte não tinha nenhum outro teste que discriminasse ATR-05 pelo modal, o que confirma o diagnóstico do ciclo 1.
 
 ---
 
@@ -173,12 +194,34 @@ Isolamento: o baseline do `git status --porcelain` da árvore real estava vazio 
 
 | Invariante | Verificação | Resultado |
 | ---------- | ----------- | --------- |
-| AD-008: só `src/storage/` acessa `localStorage` | `grep` em `src/` sem testes: só `src/storage/tasksStorage.ts:231`, `:284` e `src/storage/themeStorage.ts:23`, `:36`; `src/architecture.test.ts` verde na suíte | ✅ |
-| Só o `ThemeContext` escreve `dataset.theme` | único escritor `src/state/ThemeContext.tsx:27`, `:35`; `architecture.test.ts` verde | ✅ |
-| AD-004: grava antes do dispatch | `useTaskActions.ts:105-110`, `:138-143`, `:165-170`, `:190-195`, `:217-222`, `:244-249`, `:269-274`; provado por `useTaskActions.test.ts:1052` (8 ações) | ✅ |
-| AD-007: `closeOrderGap` é a única renumeração | nenhuma renumeração nova no diff; `applyRollover.ts:51`, `selectors.ts:74`, `tasksStorage.ts:212`, `useTaskActions.ts:163` passam por `closeOrderGap`; grupo `null` coberto em `selectors.test.ts` (grupo sem data) | ✅ |
-| AD-009: datas só via `toISODate`/`parseISODateLocal` | funções novas em `week.ts:127-178` e `TaskModal.tsx:34` só usam esse par; nenhum `toISOString`/`new Date(iso)` em `src/` fora de testes | ✅ |
-| AD-013: `useCalendarWeek` é o dono do relógio | único timer de data em `useCalendarWeek.ts:41-56`; o timer do `WeekView` (`WeekView.tsx:137-146`) só repete o rollover com o `today` recebido. **Ressalva**: `TaskModal.tsx:82` (pré-existente da v1) e o valor padrão `today = getTodayISO()` de `TaskCard.tsx:60` ainda leem o relógio por conta própria | ⚠️ parcial (G3) |
+| AD-008: só `src/storage/` acessa `localStorage` | Não houve mudança de produção no delta. O `src/architecture.test.ts` está verde na suíte do ciclo 2 | ✅ |
+| Só o `ThemeContext` escreve `dataset.theme` | Igual ao ciclo 1 (`src/state/ThemeContext.tsx:27`, `:35`) e `architecture.test.ts` verde | ✅ |
+| AD-004: grava antes do dispatch, numa única gravação | `src/state/useTaskActions.ts:136-143`. Agora a gravação única em `updateTask` com mudança de data é provada por `useTaskActions.test.ts:1002` (N2 morto), além de `:1071` (8 ações com falha) | ✅ |
+| AD-007: `closeOrderGap` é a única renumeração | Não houve mudança de produção. `src/state/selectors.ts:74` | ✅ |
+| AD-009: datas só via `toISODate`/`parseISODateLocal` | Não houve mudança de produção | ✅ |
+| AD-013: `useCalendarWeek` é o dono do relógio | `src/state/useCalendarWeek.ts:37`, `:43` é o único timer de data. Ainda há duas leituras próprias: `src/components/TaskModal/TaskModal.tsx:82` e o valor padrão de `src/components/TaskCard/TaskCard.tsx:60`. Ver G3 | ⚠️ parcial (G3, não bloqueante) |
+
+---
+
+## Reavaliação do G3 (AD-013 parcial)
+
+**Pergunta**: alguma das duas leituras do relógio fora de `useCalendarWeek` quebra um critério EARS da spec?
+
+1. **`src/components/TaskCard/TaskCard.tsx:60`**: valor padrão `today = getTodayISO()`.
+   - Em produção, o único lugar que renderiza o card é `src/components/DayColumn/DayColumn.tsx:61-63`, que sempre passa `today={today}`.
+   - O `DayColumn` recebe `today` de `src/components/WeekView/WeekView.tsx:162`, e o `WeekView` o recebe de `useCalendarWeek` (`src/App.tsx:31`).
+   - Portanto o valor padrão nunca é usado no app. Ele só serve a testes que montam o `TaskCard` isolado.
+   - Critério afetado: **nenhum**. O ATR-03 depende do ano de "hoje", mas esse ano vem sempre do hook.
+2. **`src/components/TaskModal/TaskModal.tsx:82`**: `todayISO = getTodayISO()`, usado como base de `optionsForDate` (PAS-05 / A12).
+   - O modal lê a data local **real** a cada renderização. A divergência só aparece na janela de até 60 s depois da meia-noite: nela as colunas ainda mostram o dia anterior como hoje, o que o SEM-08 permite.
+   - Nessa janela, o seletor já parte do novo dia. Isso continua cumprindo o PAS-05 ao pé da letra ("hoje e os 6 dias seguintes", e o hoje é a data local) e nunca oferece um dia passado (A11).
+   - Nenhum critério exige que o modal e as colunas concordem dentro dos 60 s.
+   - O EDGE-05 (modal aberto antes da virada) está coberto e verde em `e2e/robustness.spec.ts:248`.
+   - Critério afetado: **nenhum**.
+
+**Classificação**: **Minor, desvio de design da AD-013, não bloqueante**. Não viola nenhum critério de aceite, e o efeito observável fica dentro da tolerância de 60 s da própria spec.
+
+Pelo `CLAUDE.md` ("Fechar itens…"), o item **não** foi fechado como obsoleto, porque o padrão de risco continua: um componente que lê o relógio por conta própria pode divergir do dono do relógio. Ele fica aberto como dívida (ver Gaps).
 
 ---
 
@@ -186,45 +229,51 @@ Isolamento: o baseline do `git status --porcelain` da árvore real estava vazio 
 
 | Princípio | Status |
 | --------- | ------ |
-| Código mínimo / sem escopo extra | ✅ (UI de "Sem data", layout D e arraste entre semanas ficaram fora, como na spec) |
-| Mudanças cirúrgicas | ✅ |
-| Segue os padrões existentes | ✅ |
-| Asserções miram o valor da spec (literais escritos à mão, não espelho da implementação) | ✅ |
-| Cobertura por camada (domínio 1:1, E2E feliz + borda + falha) | ✅, exceto ATR-05 via modal (G1) |
-| Todo teste mapeado a AC/edge/Done-when | ✅ |
-| Guidelines: `CLAUDE.md` (commit por task, gate `--maxWorkers=1` com contagem) | ✅ |
+| Delta mínimo (só testes, sem tocar produção) | ✅ |
+| Commits atômicos e rastreáveis (`CLAUDE.md`) | ✅ Os dois commits estão em Conventional Commits com `(v2-semana-calendario ATR-05 fix)` / `(… CONT-03 fix)`. São fix tasks de verificação, sem task própria no `tasks.md`, e citam o requisito |
+| As asserções miram o valor da spec (literais, sem espelhar a implementação) | ✅ (conferido nos dois testes novos) |
+| Cobertura por camada | ✅ ATR-05 com hook (modal) + E2E (arraste); CONT-03 com App + E2E |
+| Todo teste mapeado a AC | ✅ |
+| Guidelines: `CLAUDE.md` (gate `--maxWorkers=1` com contagem de arquivos) | ✅ 29 arquivos conferidos |
 
 ---
 
-## Gaps ranqueados
+## Gaps restantes (ranqueados, nenhum bloqueante)
 
-1. **G1 (Major, bloqueia o PASS)**: ATR-05 pelo modal não tem teste. `useTaskActions.ts:136` (`updateTask` → `reassignDate`) pode deixar de limpar a marca e a suíte inteira continua verde (M10 sobreviveu). Só `selectors.test.ts:231` (função pura) e `e2e/drag.spec.ts:318` (arraste) cobrem o critério.
-   - **Fix task**: em `src/state/useTaskActions.test.ts`, no bloco "marca de atraso nas ações", acrescente `ATR-05: updateTask mudando a data remove a marca no estado e no storage, numa única gravação`. Use `updateTask({ ...marked, date: '2026-12-16' })` e espere três coisas: `setItem` chamado 1 vez, `{ date: '2026-12-16', overdueSince: null }` no estado e o mesmo em `savedById`.
-   - Recomendado: um E2E em `e2e/tasks.spec.ts` (bloco "tarefa atrasada") que muda o "Dia" de uma tarefa atrasada no modal e confere que a marca some da tela e que o storage fica com `overdueSince: null`.
-   - **Feito quando**: M10 for morto ao ser reaplicado.
-2. **G2 (Minor)**: CONT-03 "movida **para dentro** da semana" não tem caso próprio. `App.test.tsx:216` e `e2e/week.spec.ts:333` só movem para fora. A lógica é a mesma função pura (`selectors.ts:98-101`), então é um risco baixo. Sugestão: acrescentar um passo que mova uma tarefa de 21/09 para dentro da semana visível e confira `Semana X/Y+1`.
-3. **G3 (Minor, invariante AD-013)**: dois pontos ainda leem a data por conta própria, fora de `useCalendarWeek`:
-   - `TaskModal.tsx:82` (`getTodayISO()`, herdado da v1 e agora base de `optionsForDate`);
-   - `TaskCard.tsx:60` (padrão `today = getTodayISO()`).
+1. **G3 (Minor, design / AD-013)**: `src/components/TaskModal/TaskModal.tsx:82` e `src/components/TaskCard/TaskCard.tsx:60` leem a data fora do `useCalendarWeek`. Não há critério EARS violado (ver a seção G3).
+   - Sugestão de dívida para a F3/F4, que vão mexer no modal e no card: passar `today` por prop (`WeekView` → `DayColumn` → `TaskModal`) e tornar a prop do `TaskCard` obrigatória.
+   - Fechar o item só quando não houver mais `getTodayISO()` fora de `useCalendarWeek`, com um teste de arquitetura que trave isso.
+2. **G4 (Minor, recomendação herdada do G1)**: não há E2E nem teste de componente que mude o "Dia" de uma tarefa **atrasada** pelo `<select>` do modal e confira que a marca some.
+   - A regra está provada no hook (`useTaskActions.test.ts:992`), e a ligação entre o modal e a data já é coberta (o N1 morre em `TaskModal.test.tsx`).
+   - Seria uma redundância útil em `e2e/tasks.spec.ts` (bloco "tarefa atrasada", `:343`).
 
-   Por até 60 s depois da meia-noite, o seletor de Dia pode já partir do novo dia enquanto as colunas ainda mostram o antigo. Sugestão: passar `today` por prop (`WeekView` → `DayColumn` → `TaskModal`/`TaskCard`) e tornar a prop obrigatória.
-
+O G1 e o G2 do ciclo 1 estão **fechados**: as evidências são `c9fd696` + M10n killed, e `338d796` + N3 killed.
 
 ---
 
 ## Requirement Traceability Update (proposto; o `spec.md` não foi editado pelo Verifier)
 
-| Requisito | Anterior | Novo |
-| --------- | -------- | ---- |
-| SEM-01..SEM-11, NAV-01..NAV-10, ATR-01..ATR-04, ATR-06..ATR-09, DADOS-01..DADOS-06, CONT-01..CONT-04, PAS-01..PAS-05, EDGE-01..EDGE-05 (49) | Implementing | ✅ Verified |
-| ATR-05 | Implementing | ❌ Needs Fix (G1) |
+| Requisito | Anterior (ciclo 1) | Novo (ciclo 2) |
+| --------- | ------------------ | -------------- |
+| SEM-01..SEM-11, NAV-01..NAV-10, ATR-01..ATR-04, ATR-06..ATR-09, DADOS-01..DADOS-06, CONT-01..CONT-04, PAS-01..PAS-05, EDGE-01..EDGE-05 (49) | ✅ Verified | ✅ Verified |
+| ATR-05 | ❌ Needs Fix (G1) | ✅ Verified (`src/state/useTaskActions.test.ts:992`, `e2e/drag.spec.ts:318`) |
+
+---
+
+## Summary
+
+**Overall**: ✅ Ready
+
+**Spec-anchored check**: 50/50 ACs batem com o resultado da spec, 0 spec-precision gaps
+**Sensor**: 4/4 mortos no ciclo 2 (M10n, N1, N2, N3); 26/27 no total dos dois ciclos, e o único sobrevivente histórico (M10) agora é morto
+**Gate**: unit 29 arquivos / 545 testes; build exit 0; E2E 114/114
 
 ---
 
 ## Observações
 
-- **E2E local com `PW_CHANNEL=chrome`**: a suíte E2E rodou no Google Chrome instalado na máquina, não no Chromium do Playwright usado no CI (o download do Chromium é bloqueado pela interceptação TLS da rede; não foi tentado instalar nem desligar a verificação de TLS). O resultado vale para o motor Blink do Chrome estável; o CI continua sendo a prova no Chromium do Playwright.
-- O `npm run dev` da usuária na porta 5173 não foi tocado; o E2E usou a 4173 e o servidor de preview foi encerrado pelo Playwright ao fim (porta 4173 livre depois).
-- A9 diz "nome acessível igual ao texto visível": o card expõe a marca dentro do `aria-label` do botão como ", atrasada desde 12/12" (minúscula), conferido em `TaskCard.test.tsx:60` e `e2e/persistence.spec.ts:174`. O conteúdo é o mesmo; só a caixa da primeira letra muda. Não tratado como gap.
-- Nenhum `// SPEC_DEVIATION` no diff.
-- Sensor rodado num `git worktree` temporário em `%TEMP%\…\scratchpad\wt` com junction para o `node_modules`; o worktree foi removido e o `git status --porcelain` da árvore real ficou igual ao baseline (vazio), fora este `validation.md` e os arquivos de lições.
+- **E2E local com `PW_CHANNEL=chrome`**: a suíte E2E rodou no Google Chrome instalado na máquina, e não no Chromium do Playwright usado no CI. O download do Chromium é bloqueado pela interceptação TLS da rede. Não tentei instalar o Chromium nem desligar a verificação de TLS. O resultado vale para o motor Blink do Chrome estável, e o CI continua sendo a prova no Chromium do Playwright.
+- **Portas**: o `npm run dev` da usuária na porta 5173 (PID 5908) não foi tocado e continua escutando. O E2E usou a 4173, e o servidor de preview foi encerrado pelo Playwright no fim (a 4173 ficou livre depois). Nenhum processo ficou rodando.
+- **Nome acessível da marca**: a observação do ciclo 1 sobre o A9 continua valendo (", atrasada desde 12/12" em minúscula dentro do `aria-label`). Não tratei como gap.
+- **SPEC_DEVIATION**: nenhum `// SPEC_DEVIATION` no diff.
+- **Lições**: L-001 e L-002 (candidatas do ciclo 1) foram confirmadas *na prática* pela correção: o teste por ponto de entrada matou o M10. Mesmo assim, o `lessons.py` só promove por recorrência em **features distintas** (`promote_threshold=2`), então elas continuam `candidate`, sem edição manual. Também não registrei lição nova, porque o ciclo 2 não teve falha nova (nenhum mutante sobreviveu, nenhum gap de AC, nenhum spec-precision gap).

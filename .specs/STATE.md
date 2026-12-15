@@ -123,11 +123,11 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/v2-semana-calendario/` (F1 da v2)
-- **Phase / Task**: Design e Tasks escritos e validados (`validate_tasks.py`: 0 erros, 3 avisos justificados), aguardando aprovação da Isabel antes do Execute
-- **Completed**: spec aprovada (A1–A14 confirmadas); design.md (abordagem 1: hook `useCalendarWeek` no AppShell); AD-013 e AD-014 registradas (substituem AD-010 e AD-002); tasks.md com 22 tasks em 4 fases e os 50 requisitos ligados a tasks; F6 aprovada para depois da F5; decisão de cor da segunda registrada no ROADMAP
+- **Feature**: `.specs/features/v2-semana-calendario/` (F1 da v2): **concluída**, `validation.md` PASS no ciclo 2 (50/50 requisitos, 26 de 27 mutantes mortos nos dois ciclos; o único sobrevivente, M10, morre no ciclo 2)
+- **Phase / Task**: Execute concluído (T1–T22) + correções da validação 1 (`c9fd696` ATR-05 pelo modal, `338d796` CONT-03 entrada na semana)
+- **Completed**: suítes em `338d796`: unit 29 arquivos / 545 testes; build OK; E2E 114/114 (local com `PW_CHANNEL=chrome`: o Chromium do Playwright não baixa na rede com interceptação TLS). Homologação visual da Isabel em 2026-12-15 (10 passos OK)
 - **In-progress** (file:line): none
-- **Next step**: com a aprovação, começar a T1 (lote A: T1–T7), inline ou com sub-agentes, conforme a escolha da Isabel
-- **Blockers**: aprovação do design e das tasks; escolha da execução (sub-agentes ou inline)
-- **Uncommitted files**: `.specs/` (ROADMAP, STATE, features/v2-semana-calendario/*, features/aviso-falha-ao-salvar/spec.md)
+- **Next step**: decidir a próxima feature (F2 `v2-identidade-visual` pode começar; F3 depende de F1 e F2). Notas da homologação para F2 e F4 no ROADMAP; dívidas B12–B14 no CODEBASE
+- **Blockers**: nenhum. Nenhum push feito: push/PR da `v2-redesign` exige autorização explícita (o CI roda o E2E com o Chromium do Playwright)
+- **Uncommitted files**: none
 - **Branch**: v2-redesign

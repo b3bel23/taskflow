@@ -189,56 +189,56 @@ semana e do formato salvo definidos aqui.
 
 | Requirement ID | Story | Phase | Status |
 | -------------- | ----- | ----- | ------ |
-| SEM-01 | P1: Semana seg–dom | T1, T15, T17, T22 | Implementing |
-| SEM-02 | P1: Semana seg–dom | T1, T17 | Implementing |
-| SEM-03 | P1: Semana seg–dom | T15, T17 | Implementing |
-| SEM-04 | P1: Semana seg–dom | T15, T17 | Implementing |
-| SEM-05 | P1: Semana seg–dom | T1, T17 | Implementing |
-| SEM-06 | P1: Semana seg–dom | T1, T17 | Implementing |
-| SEM-07 | P1: Semana seg–dom | T1, T17 | Implementing |
-| SEM-08 | P1: Semana seg–dom | T8, T17 | Implementing |
-| SEM-09 | P1: Semana seg–dom | T2, T8, T17 | Implementing |
-| SEM-10 | P1: Semana seg–dom | T2, T8, T17 | Implementing |
-| SEM-11 | P1: Semana seg–dom | T1, T17 | Implementing |
-| NAV-01 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
-| NAV-02 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
-| NAV-03 | P1: Navegar entre semanas | T8, T11, T17 | Implementing |
-| NAV-04 | P1: Navegar entre semanas | T9, T17 | Implementing |
-| NAV-05 | P1: Navegar entre semanas | T9, T17, T22 | Implementing |
-| NAV-06 | P1: Navegar entre semanas | T9, T17 | Implementing |
-| NAV-07 | P1: Navegar entre semanas | T8, T17 | Implementing |
-| NAV-08 | P1: Navegar entre semanas | T15, T20 | Implementing |
-| NAV-09 | P1: Navegar entre semanas | T8, T17 | Implementing |
-| NAV-10 | P1: Navegar entre semanas | T15, T18 | Implementing |
-| ATR-01 | P1: Atrasadas e v3 | T5, T18 | Implementing |
-| ATR-02 | P1: Atrasadas e v3 | T5 | Implementing |
-| ATR-03 | P1: Atrasadas e v3 | T1, T12, T18 | Implementing |
-| ATR-04 | P1: Atrasadas e v3 | T7, T18 | Implementing |
-| ATR-05 | P1: Atrasadas e v3 | T6, T19 | Implementing |
-| ATR-06 | P1: Atrasadas e v3 | T7, T20 | Implementing |
-| ATR-07 | P1: Atrasadas e v3 | T5 | Implementing |
-| ATR-08 | P1: Atrasadas e v3 | T5, T20 | Implementing |
-| ATR-09 | P1: Atrasadas e v3 | T7, T21 | Implementing |
-| DADOS-01 | P1: Atrasadas e v3 | T4, T18 | Implementing |
-| DADOS-02 | P1: Atrasadas e v3 | T4, T18 | Implementing |
-| DADOS-03 | P1: Atrasadas e v3 | T4, T18 | Implementing |
-| DADOS-04 | P1: Atrasadas e v3 | T4, T21 | Implementing |
-| DADOS-05 | P1: Atrasadas e v3 | T3, T4, T5, T6, T18 | Implementing |
-| DADOS-06 | P1: Atrasadas e v3 | T4, T18 | Implementing |
-| CONT-01 | P2: Contador | T6, T10, T17 | Implementing |
-| CONT-02 | P2: Contador | T10, T17 | Implementing |
-| CONT-03 | P2: Contador | T11, T17 | Implementing |
-| CONT-04 | P2: Contador | T10, T17 | Implementing |
-| PAS-01 | P2: Dias passados | T13, T20 | Implementing |
-| PAS-02 | P2: Dias passados | T13, T15, T19 | Implementing |
-| PAS-03 | P2: Dias passados | T15, T19 | Implementing |
-| PAS-04 | P2: Dias passados | T13, T20 | Implementing |
-| PAS-05 | P2: Dias passados | T14, T20 | Implementing |
-| EDGE-01 | Edge cases | T1, T17 | Implementing |
-| EDGE-02 | Edge cases | T1, T17 | Implementing |
-| EDGE-03 | Edge cases | T2, T8, T17 | Implementing |
-| EDGE-04 | Edge cases | T15, T18 | Implementing |
-| EDGE-05 | Edge cases | T21 | Implementing |
+| SEM-01 | P1: Semana seg–dom | T1, T15, T17, T22 | Verified |
+| SEM-02 | P1: Semana seg–dom | T1, T17 | Verified |
+| SEM-03 | P1: Semana seg–dom | T15, T17 | Verified |
+| SEM-04 | P1: Semana seg–dom | T15, T17 | Verified |
+| SEM-05 | P1: Semana seg–dom | T1, T17 | Verified |
+| SEM-06 | P1: Semana seg–dom | T1, T17 | Verified |
+| SEM-07 | P1: Semana seg–dom | T1, T17 | Verified |
+| SEM-08 | P1: Semana seg–dom | T8, T17 | Verified |
+| SEM-09 | P1: Semana seg–dom | T2, T8, T17 | Verified |
+| SEM-10 | P1: Semana seg–dom | T2, T8, T17 | Verified |
+| SEM-11 | P1: Semana seg–dom | T1, T17 | Verified |
+| NAV-01 | P1: Navegar entre semanas | T8, T11, T17 | Verified |
+| NAV-02 | P1: Navegar entre semanas | T8, T11, T17 | Verified |
+| NAV-03 | P1: Navegar entre semanas | T8, T11, T17 | Verified |
+| NAV-04 | P1: Navegar entre semanas | T9, T17 | Verified |
+| NAV-05 | P1: Navegar entre semanas | T9, T17, T22 | Verified |
+| NAV-06 | P1: Navegar entre semanas | T9, T17 | Verified |
+| NAV-07 | P1: Navegar entre semanas | T8, T17 | Verified |
+| NAV-08 | P1: Navegar entre semanas | T15, T20 | Verified |
+| NAV-09 | P1: Navegar entre semanas | T8, T17 | Verified |
+| NAV-10 | P1: Navegar entre semanas | T15, T18 | Verified |
+| ATR-01 | P1: Atrasadas e v3 | T5, T18 | Verified |
+| ATR-02 | P1: Atrasadas e v3 | T5 | Verified |
+| ATR-03 | P1: Atrasadas e v3 | T1, T12, T18 | Verified |
+| ATR-04 | P1: Atrasadas e v3 | T7, T18 | Verified |
+| ATR-05 | P1: Atrasadas e v3 | T6, T19 | Verified |
+| ATR-06 | P1: Atrasadas e v3 | T7, T20 | Verified |
+| ATR-07 | P1: Atrasadas e v3 | T5 | Verified |
+| ATR-08 | P1: Atrasadas e v3 | T5, T20 | Verified |
+| ATR-09 | P1: Atrasadas e v3 | T7, T21 | Verified |
+| DADOS-01 | P1: Atrasadas e v3 | T4, T18 | Verified |
+| DADOS-02 | P1: Atrasadas e v3 | T4, T18 | Verified |
+| DADOS-03 | P1: Atrasadas e v3 | T4, T18 | Verified |
+| DADOS-04 | P1: Atrasadas e v3 | T4, T21 | Verified |
+| DADOS-05 | P1: Atrasadas e v3 | T3, T4, T5, T6, T18 | Verified |
+| DADOS-06 | P1: Atrasadas e v3 | T4, T18 | Verified |
+| CONT-01 | P2: Contador | T6, T10, T17 | Verified |
+| CONT-02 | P2: Contador | T10, T17 | Verified |
+| CONT-03 | P2: Contador | T11, T17 | Verified |
+| CONT-04 | P2: Contador | T10, T17 | Verified |
+| PAS-01 | P2: Dias passados | T13, T20 | Verified |
+| PAS-02 | P2: Dias passados | T13, T15, T19 | Verified |
+| PAS-03 | P2: Dias passados | T15, T19 | Verified |
+| PAS-04 | P2: Dias passados | T13, T20 | Verified |
+| PAS-05 | P2: Dias passados | T14, T20 | Verified |
+| EDGE-01 | Edge cases | T1, T17 | Verified |
+| EDGE-02 | Edge cases | T1, T17 | Verified |
+| EDGE-03 | Edge cases | T2, T8, T17 | Verified |
+| EDGE-04 | Edge cases | T15, T18 | Verified |
+| EDGE-05 | Edge cases | T21 | Verified |
 
 **Coverage:** 50 total, 50 mapped to tasks, 0 unmapped
 

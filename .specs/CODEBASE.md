@@ -132,6 +132,8 @@ nenhum está aprovado. Em 2026-12-14 ficaram para depois do redesign v2.
 | B10 | `parseISODateLocal`/`formatDayHeading` sem guard para entrada malformada | Robustez | Não |
 | B11 | e4-14 (**aberto**): validação em aparelho físico (limiar toque/arraste sem `activationConstraint`, zoom do iOS, leitor de tela) | Verificação manual | Requer aparelho |
 | B12 | Dado de tarefas ilegível se perde de vez na primeira gravação: a carga não grava nada (teste `src/App.test.tsx`, commit `d0bd3cc`), mas a primeira ação que salva substitui o original. Proposta: guardar uma cópia do valor bruto numa chave separada (ex. `taskflow:tasks:ilegivel`) antes dessa gravação, só dentro de `src/storage/` (AD-008). Registrado por Isabel em 2026-12-15 | Robustez / dados | Não |
+| B13 | AD-013 parcial (gap G3 da validação da F1): `TaskModal.tsx:82` lê a data local fora do `useCalendarWeek` (até 60 s de diferença das colunas após a meia-noite; não viola EARS) e `TaskCard.tsx:60` tem fallback `getTodayISO()` que o app não usa. Proposta: passar `today` por prop e um teste de arquitetura que proíba `getTodayISO()` fora do hook. Bom momento: F4 (novo seletor de data) | Arquitetura | Não |
+| B14 | Gap G4 da validação da F1: falta um E2E que mude pelo modal o Dia de uma tarefa atrasada e confira que a marca some (a regra está provada no hook, `useTaskActions.test.ts:992`) | Teste E2E | Não |
 
 Também vale considerar: o job E2E do CI e a tag/release v1.0.0 constam como
 "não verificados/não criados" em `docs/RELEASE-NOTES-v1.0.0.md`. O último
